@@ -1,0 +1,291 @@
+{% extends "public/base.html" %}
+{% block title %}{{ book['title'] }} — Folio & Ink{% endblock %}
+
+{% block head %}
+<style>
+.detail-section { padding:44px 0 72px; }
+.detail-grid { display:grid;grid-template-columns:1fr 1.2fr;gap:64px;align-items:start; }
+.book-image-wrap { position:sticky;top:calc(var(--nav-h)+24px);border-radius:4px;overflow:hidden;background:var(--bg-raised);border:1.5px solid var(--border);box-shadow:var(--shadow-lg); }
+.book-cover-full { aspect-ratio:2/3;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 32px;text-align:center;position:relative;overflow:hidden; }
+.book-cover-full .bc-spine { position:absolute;left:0;top:0;bottom:0;width:8px;opacity:.8; }
+.book-cover-full .bc-title  { font-family:var(--font-display);font-size:clamp(20px,2.5vw,30px);font-weight:500;color:rgba(255,255,255,.95);line-height:1.2;margin-bottom:14px;position:relative;z-index:1; }
+.book-cover-full .bc-author { font-size:14px;color:rgba(255,255,255,.5);font-style:italic;position:relative;z-index:1; }
+.product-info { display:flex;flex-direction:column;gap:24px; }
+.product-name { font-family:var(--font-display);font-size:clamp(26px,3.5vw,40px);font-weight:400;line-height:1.15; }
+.product-author { font-size:16px;color:var(--text-secondary);font-style:italic; }
+.product-price-row { display:flex;align-items:baseline;gap:14px; }
+.product-price { font-family:var(--font-mono);font-size:28px;color:var(--rust); }
+.product-price-orig { font-family:var(--font-mono);font-size:16px;color:var(--text-muted);text-decoration:line-through; }
+.product-desc { font-size:15px;color:var(--text-secondary);line-height:1.8; }
+.qty-row { display:flex;align-items:center;gap:16px; }
+.qty-control { display:flex;align-items:center;background:var(--bg-raised);border:1.5px solid var(--border);border-radius:3px;overflow:hidden; }
+.qty-btn { width:36px;height:36px;border:none;background:transparent;color:var(--text-secondary);cursor:pointer;font-size:16px;transition:color .12s,background .12s; }
+.qty-btn:hover:not(:disabled) { color:var(--rust);background:var(--bg-hover); }
+.qty-btn:disabled { opacity:.35;cursor:default; }
+.qty-num { min-width:36px;text-align:center;font-family:var(--font-mono);font-size:15px; }
+.atc-btn { width:100%;padding:15px;background:var(--rust);color:#fff;border:none;border-radius:3px;font-family:var(--font-mono);font-size:13px;font-weight:500;letter-spacing:.06em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:background .18s,transform .1s; }
+.atc-btn:hover:not(:disabled) { background:var(--rust-dim); }
+.atc-btn:active { transform:scale(.98); }
+.atc-btn:disabled { background:var(--bg-raised);color:var(--text-muted);cursor:default; }
+.meta-pills { display:flex;gap:8px;flex-wrap:wrap; }
+.meta-pill { display:inline-flex;align-items:center;gap:5px;padding:5px 12px;background:var(--bg-raised);border:1px solid var(--border);border-radius:20px;font-family:var(--font-mono);font-size:11px;color:var(--text-muted); }
+.book-meta-table { border:1.5px solid var(--border);border-radius:4px;overflow:hidden; }
+.book-meta-row { display:flex;align-items:center;border-bottom:1px solid var(--border-light); }
+.book-meta-row:last-child { border-bottom:none; }
+.book-meta-key { padding:10px 16px;font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);background:var(--bg-raised);min-width:110px;border-right:1px solid var(--border-light); }
+.book-meta-val { padding:10px 16px;font-size:13px;color:var(--text-secondary); }
+/* Reviews */
+.reviews-section { padding:56px 0 72px;background:var(--bg-raised);border-top:1.5px solid var(--border); }
+.review-card { background:var(--bg-surface);border:1px solid var(--border);border-radius:4px;padding:20px;margin-bottom:16px;box-shadow:var(--shadow-sm); }
+.review-header { display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px; }
+.review-name   { font-family:var(--font-display);font-size:16px;font-weight:500; }
+.review-date   { font-family:var(--font-mono);font-size:11px;color:var(--text-muted); }
+.review-body   { font-size:14px;color:var(--text-secondary);line-height:1.7; }
+/* Write review form */
+.review-form-card { background:var(--bg-surface);border:1.5px solid var(--border);border-radius:4px;overflow:hidden;margin-top:32px; }
+.review-form-header { padding:16px 24px;border-bottom:1.5px solid var(--border);background:var(--bg-raised); }
+.star-picker { display:flex;gap:6px;margin-bottom:18px; }
+.star-picker input[type=radio] { display:none; }
+.star-picker label { font-size:24px;color:#e0d8cc;cursor:pointer;transition:color .1s; }
+.star-picker input:checked ~ label,
+.star-picker label:hover,
+.star-picker label:hover ~ label { color:#e0d8cc; }
+.star-picker input:checked + label,
+.star-picker label:hover { color:#c9923a; }
+/* Related */
+.related-section { padding:56px 0 72px; }
+@media(max-width:860px){
+  .detail-grid{grid-template-columns:1fr}
+  .book-image-wrap{position:static;max-width:300px;margin:0 auto}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="breadcrumb">
+    <a href="{{ url_for('home') }}">Home</a>
+    <span class="breadcrumb-sep">/</span>
+    <a href="{{ url_for('pub_books') }}">Books</a>
+    {% if book['genre_name'] %}
+    <span class="breadcrumb-sep">/</span>
+    <a href="{{ url_for('pub_books', genre=book['genre_id']) }}">{{ book['genre_name'] }}</a>
+    {% endif %}
+    <span class="breadcrumb-sep">/</span>
+    <span>{{ book['title'] }}</span>
+  </div>
+</div>
+
+<section class="detail-section">
+  <div class="container">
+    <div class="detail-grid">
+
+      <!-- Cover -->
+      <div class="book-image-wrap">
+        {% if book['image_path'] %}
+          <img src="{{ url_for('static', filename=book['image_path']) }}" alt="{{ book['title'] }}" style="width:100%;display:block;">
+        {% else %}
+          <div class="book-cover-full" style="background:{{ book['cover_color'] }}">
+            <div class="bc-spine" style="background:{{ book['spine_color'] }}"></div>
+            <div class="bc-title">{{ book['title'] }}</div>
+            <div class="bc-author">{{ book['author_name'] }}</div>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Info -->
+      <div class="product-info">
+        <div>
+          {% if book['genre_name'] %}<div class="eyebrow mb-2">{{ book['genre_name'] }}</div>{% endif %}
+          <h1 class="product-name">{{ book['title'] }}</h1>
+          <div class="product-author">by {{ book['author_name'] }}</div>
+        </div>
+
+        <div class="flex items-center gap-3" style="flex-wrap:wrap">
+          {% if avg_rating > 0 %}
+          <span class="stars">{{ '★' * avg_rating|int }}{% if avg_rating % 1 >= 0.5 %}★{% endif %}</span>
+          <span style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted)">{{ avg_rating }} ({{ reviews|length }} review{{ 's' if reviews|length != 1 }})</span>
+          {% endif %}
+          {% if book['badge'] %}
+          <span class="pill pill-{% if book['badge']=='Bestseller' %}bestseller{% elif book['badge']=='Award Winner' %}award{% else %}classic{% endif %}">{{ book['badge'] }}</span>
+          {% endif %}
+        </div>
+
+        <div class="product-price-row">
+          <div class="product-price">₹{{ '{:,.0f}'.format(book['price']) }}</div>
+          {% if book['orig_price'] and book['orig_price'] > book['price'] %}
+          <div class="product-price-orig">₹{{ '{:,.0f}'.format(book['orig_price']) }}</div>
+          <span class="pill pill-new" style="font-size:10px">{{ ((1 - book['price']/book['orig_price'])*100)|int }}% off</span>
+          {% endif %}
+        </div>
+
+        <p class="product-desc">{{ book['description'] }}</p>
+
+        <!-- Book metadata -->
+        <div class="book-meta-table">
+          {% if book['isbn']      %}<div class="book-meta-row"><div class="book-meta-key">ISBN</div><div class="book-meta-val">{{ book['isbn'] }}</div></div>{% endif %}
+          {% if book['publisher'] %}<div class="book-meta-row"><div class="book-meta-key">Publisher</div><div class="book-meta-val">{{ book['publisher'] }}</div></div>{% endif %}
+          {% if book['year']      %}<div class="book-meta-row"><div class="book-meta-key">Year</div><div class="book-meta-val">{{ book['year'] }}</div></div>{% endif %}
+          {% if book['pages']     %}<div class="book-meta-row"><div class="book-meta-key">Pages</div><div class="book-meta-val">{{ book['pages'] }}</div></div>{% endif %}
+          {% if book['language']  %}<div class="book-meta-row"><div class="book-meta-key">Language</div><div class="book-meta-val">{{ book['language'] }}</div></div>{% endif %}
+        </div>
+
+        <!-- Qty + Add to cart -->
+        {% if book['stock'] > 0 %}
+        <form action="{{ url_for('cart_add', bid=book['id']) }}" method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="qty-row" style="margin-bottom:14px">
+            <label style="font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted)">Qty</label>
+            <div class="qty-control">
+              <button type="button" class="qty-btn" id="qtyDown" onclick="changeQty(-1)" disabled><i class="bi bi-dash"></i></button>
+              <input type="hidden" name="qty" id="qtyInput" value="1">
+              <span class="qty-num" id="qtyDisplay">1</span>
+              <button type="button" class="qty-btn" id="qtyUp" onclick="changeQty(1)" {% if book['stock'] < 2 %}disabled{% endif %}><i class="bi bi-plus"></i></button>
+            </div>
+            <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted)">{{ book['stock'] }} in stock</span>
+          </div>
+          <button type="submit" class="atc-btn">
+            <i class="bi bi-bag-plus"></i> Add to Cart
+          </button>
+        </form>
+        {% else %}
+        <button class="atc-btn" disabled><i class="bi bi-x-circle"></i> Out of Stock</button>
+        {% endif %}
+
+        <div class="meta-pills">
+          <span class="meta-pill"><i class="bi bi-truck"></i> Free shipping over ₹999</span>
+          <span class="meta-pill"><i class="bi bi-arrow-return-left"></i> 14-day returns</span>
+          <span class="meta-pill"><i class="bi bi-shield-check"></i> Genuine book</span>
+          {% if book['genre_name'] %}<span class="meta-pill"><i class="bi bi-tag"></i> {{ book['genre_name'] }}</span>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="reviews-section">
+  <div class="container">
+    <div style="display:grid;grid-template-columns:1fr 380px;gap:48px;align-items:start">
+      <div>
+        <h2 style="font-family:var(--font-display);font-size:clamp(20px,2.5vw,28px);font-weight:400;margin-bottom:24px">
+          Reader Reviews
+          <span style="font-family:var(--font-mono);font-size:14px;color:var(--text-muted);font-weight:400"> ({{ reviews|length }})</span>
+        </h2>
+        {% if reviews %}
+          {% for r in reviews %}
+          <div class="review-card">
+            <div class="review-header">
+              <div>
+                <div class="review-name">{{ r['name'] }}</div>
+                <div class="stars" style="font-size:12px">{{ '★' * r['rating'] }}{{ '☆' * (5 - r['rating']) }}</div>
+              </div>
+              <div class="review-date">{{ r['created_at'][:10] }}</div>
+            </div>
+            <div class="review-body">{{ r['body'] }}</div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <p style="color:var(--text-muted);font-size:14px">No reviews yet — be the first!</p>
+        {% endif %}
+      </div>
+
+      <!-- Write a review -->
+      <div>
+        <div class="review-form-card">
+          <div class="review-form-header">
+            <h3 style="font-family:var(--font-display);font-size:18px;font-weight:400">Write a Review</h3>
+          </div>
+          <div style="padding:24px">
+            <form action="{{ url_for('pub_review_submit', bid=book['id']) }}" method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <div class="form-group">
+                <label class="form-label">Your Rating</label>
+                <div style="display:flex;gap:8px">
+                  {% for i in range(1,6) %}
+                  <label style="cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px">
+                    <input type="radio" name="rating" value="{{ i }}" style="accent-color:var(--rust)" {% if i==5 %}checked{% endif %}>
+                    <span style="font-size:20px;color:#c9923a">★</span>
+                    <span style="font-family:var(--font-mono);font-size:9px;color:var(--text-muted)">{{ i }}</span>
+                  </label>
+                  {% endfor %}
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Name</label>
+                <input type="text" name="name" class="form-control" placeholder="Your name" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email</label>
+                <input type="email" name="email" class="form-control" placeholder="your@email.com" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Review</label>
+                <textarea name="body" class="form-control" placeholder="Share your thoughts…" required></textarea>
+              </div>
+              <button type="submit" class="btn btn-rust w-full">Submit Review</button>
+              <p class="form-hint">Reviews appear after moderation.</p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RELATED BOOKS -->
+{% if related %}
+<section class="related-section">
+  <div class="container">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px">
+      <div>
+        <div class="eyebrow mb-2">You Might Also Like</div>
+        <h2 style="font-family:var(--font-display);font-size:clamp(20px,2.5vw,28px);font-weight:400">More from {{ book['genre_name'] }}</h2>
+      </div>
+      <a href="{{ url_for('pub_books', genre=book['genre_id']) }}" class="btn btn-outline btn-sm">View All <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="book-grid">
+      {% for r in related %}
+      <a href="{{ url_for('pub_book_detail', bid=r['id']) }}" class="book-card" style="text-decoration:none">
+        <div class="book-card-cover">
+          {% if r['image_path'] %}
+            <img src="{{ url_for('static', filename=r['image_path']) }}" alt="{{ r['title'] }}">
+          {% else %}
+            <div class="book-cover-generated" style="background:{{ r['cover_color'] }}">
+              <div class="spine" style="background:{{ r['spine_color'] }}"></div>
+              <div class="bc-title">{{ r['title'] }}</div>
+              <div class="bc-author">{{ r['author_name'] }}</div>
+            </div>
+          {% endif %}
+        </div>
+        <div class="book-card-body">
+          <div class="book-card-genre">{{ r['genre_name'] or '' }}</div>
+          <div class="book-card-title">{{ r['title'] }}</div>
+          <div class="book-card-author">{{ r['author_name'] }}</div>
+          <div class="book-card-price">₹{{ '{:,.0f}'.format(r['price']) }}</div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+const maxQty = {{ book['stock'] }};
+function changeQty(delta) {
+  const inp  = document.getElementById('qtyInput');
+  const disp = document.getElementById('qtyDisplay');
+  const down = document.getElementById('qtyDown');
+  const up   = document.getElementById('qtyUp');
+  let val = parseInt(inp.value, 10) + delta;
+  val = Math.max(1, Math.min(val, maxQty));
+  inp.value  = val;
+  disp.textContent = val;
+  down.disabled = val <= 1;
+  up.disabled   = val >= maxQty;
+}
+</script>
+{% endblock %}

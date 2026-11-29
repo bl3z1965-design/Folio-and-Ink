@@ -1,0 +1,91 @@
+{% extends "admin/base.html" %}
+{% block title %}Request from {{ req['name'] }} — Admin{% endblock %}
+{% block topbar_title %}Book Request Detail{% endblock %}
+
+{% block content %}
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+  <a href="{{ url_for('book_requests') }}" class="btn btn-ghost btn-sm"><i class="bi bi-arrow-left"></i> Back to Requests</a>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start">
+
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-header-title">Request Details</span>
+        <span class="pill pill-{{ req['status'] }}">{{ req['status']|title }}</span>
+      </div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:14px">
+        {% for label, val in [
+          ('Name',     req['name']),
+          ('Email',    req['email']),
+          ('Phone',    req['phone'] or '—'),
+          ('Book Title', req['book_title'] or 'Not specified'),
+          ('Author',   req['author_name'] or 'Not specified'),
+          ('Budget',   req['budget'] or 'Not specified'),
+          ('Submitted', req['created_at'][:16]),
+        ] %}
+        <div style="display:flex;gap:12px;font-size:12px">
+          <span style="color:var(--text-muted);min-width:100px;flex-shrink:0">{{ label }}</span>
+          <span style="color:var(--text-primary)">{{ val }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="card-header-title">Description / Notes</span></div>
+      <div class="card-body">
+        <p style="font-size:13px;color:var(--text-secondary);line-height:1.75">{{ req['description'] }}</p>
+      </div>
+    </div>
+
+    {% if req['ref_image'] %}
+    <div class="card">
+      <div class="card-header"><span class="card-header-title">Reference Image</span></div>
+      <div class="card-body">
+        <img src="{{ url_for('static', filename=req['ref_image']) }}" alt="Reference" style="max-width:100%;border-radius:3px;border:1px solid var(--border)">
+      </div>
+    </div>
+    {% endif %}
+
+    {% if req['admin_note'] %}
+    <div class="card">
+      <div class="card-header"><span class="card-header-title">Admin Note</span></div>
+      <div class="card-body">
+        <p style="font-size:13px;color:var(--text-secondary)">{{ req['admin_note'] }}</p>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="card" style="position:sticky;top:calc(var(--nav-h)+20px)">
+    <div class="card-header"><span class="card-header-title">Update Request</span></div>
+    <div class="card-body">
+      <form action="{{ url_for('request_detail', rid=req['id']) }}" method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select name="status" class="form-control">
+            {% for s in ['pending','sourcing','fulfilled','unavailable'] %}
+            <option value="{{ s }}" {% if req['status']==s %}selected{% endif %}>{{ s|title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Admin Note</label>
+          <textarea name="admin_note" class="form-control" placeholder="Write a note for internal reference…">{{ req['admin_note'] or '' }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-rust" style="width:100%;justify-content:center">
+          <i class="bi bi-check"></i> Save Changes
+        </button>
+      </form>
+      <div class="divider"></div>
+      <a href="mailto:{{ req['email'] }}?subject=Your%20Book%20Request%20—%20Folio%20%26%20Ink" class="btn btn-outline" style="width:100%;justify-content:center">
+        <i class="bi bi-envelope"></i> Email Customer
+      </a>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

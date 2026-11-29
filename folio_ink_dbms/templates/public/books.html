@@ -1,0 +1,152 @@
+{% extends "public/base.html" %}
+{% block title %}{% if active_genre %}{{ active_genre['name'] }}{% elif q %}Results for "{{ q }}"{% else %}All Books{% endif %} — Folio & Ink{% endblock %}
+
+{% block head %}
+<style>
+.page-header { background:var(--bg-surface);border-bottom:1.5px solid var(--border);padding:36px 0 30px; }
+.page-header-title { font-family:var(--font-display);font-size:clamp(26px,4vw,42px);font-weight:400;line-height:1.1; }
+.page-header-count { font-family:var(--font-mono);font-size:12px;color:var(--text-muted);margin-top:6px; }
+.products-layout { display:grid;grid-template-columns:220px 1fr;gap:36px;padding:40px 0 72px;align-items:start; }
+.filter-sidebar { position:sticky;top:calc(var(--nav-h) + 20px);display:flex;flex-direction:column;gap:12px; }
+.filter-section { border:1.5px solid var(--border);border-radius:4px;overflow:hidden;background:var(--bg-surface); }
+.filter-section-head { padding:12px 16px;font-family:var(--font-mono);font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--text-muted);border-bottom:1px solid var(--border);background:var(--bg-raised); }
+.filter-option { display:flex;align-items:center;justify-content:space-between;padding:9px 16px;font-size:13px;color:var(--text-secondary);cursor:pointer;border-bottom:1px solid var(--border-light);text-decoration:none;transition:color .13s,background .13s; }
+.filter-option:last-child { border-bottom:none; }
+.filter-option:hover  { color:var(--text-primary);background:var(--bg-hover); }
+.filter-option.active { color:var(--rust);background:var(--rust-glow); }
+.filter-count { font-family:var(--font-mono);font-size:10px;color:var(--text-muted);background:var(--bg-raised);padding:1px 7px;border-radius:10px;border:1px solid var(--border); }
+.filter-option.active .filter-count { background:var(--rust-glow);border-color:rgba(184,76,46,.3);color:var(--rust); }
+.toolbar { display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px;flex-wrap:wrap; }
+.search-box { display:flex;align-items:center;gap:8px;background:var(--bg-surface);border:1.5px solid var(--border);border-radius:3px;padding:8px 14px;flex:1;max-width:360px;transition:border-color .15s; }
+.search-box:focus-within { border-color:var(--rust); }
+.search-box i { color:var(--text-muted);font-size:14px; }
+.search-box input { border:none;outline:none;background:transparent;font-size:14px;color:var(--text-primary);width:100%;font-family:var(--font-body); }
+.search-box input::placeholder { color:var(--text-muted); }
+.sort-select { padding:8px 14px;border:1.5px solid var(--border);border-radius:3px;background:var(--bg-surface);color:var(--text-primary);font-size:13px;font-family:var(--font-mono);outline:none;cursor:pointer;transition:border-color .15s; }
+.sort-select:focus { border-color:var(--rust); }
+.pagination { display:flex;align-items:center;gap:8px;margin-top:40px;justify-content:center; }
+.page-btn { display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:3px;border:1.5px solid var(--border);background:var(--bg-surface);font-family:var(--font-mono);font-size:13px;color:var(--text-secondary);text-decoration:none;transition:all .15s; }
+.page-btn:hover { border-color:var(--rust);color:var(--rust); }
+.page-btn.active { background:var(--rust);border-color:var(--rust);color:#fff; }
+.page-btn.disabled { opacity:.4;pointer-events:none; }
+@media(max-width:860px){ .products-layout{grid-template-columns:1fr} .filter-sidebar{position:static} }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <div class="flex justify-between items-center" style="flex-wrap:wrap;gap:16px">
+      <div>
+        <span class="eyebrow">{{ 'Genre' if active_genre else 'Browse' }}</span>
+        <h1 class="page-header-title">{{ active_genre['name'] if active_genre else ('Results for "' + q + '"' if q else 'All Books') }}</h1>
+        <p class="page-header-count">{{ total_count }} title{{ 's' if total_count != 1 }}</p>
+      </div>
+      {% if active_genre %}
+      <a href="{{ url_for('pub_books') }}" class="btn btn-outline btn-sm"><i class="bi bi-x"></i> Clear Filter</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="products-layout">
+    <!-- Sidebar -->
+    <aside class="filter-sidebar">
+      <div class="filter-section">
+        <div class="filter-section-head">Genre</div>
+        <a href="{{ url_for('pub_books', q=q, sort=sort) }}" class="filter-option {% if not active_genre %}active{% endif %}">
+          All Books <span class="filter-count">{{ total_count }}</span>
+        </a>
+        {% for g in nav_genres %}
+        <a href="{{ url_for('pub_books', genre=g['id'], q=q, sort=sort) }}" class="filter-option {% if active_genre and active_genre['id']==g['id'] %}active{% endif %}">
+          {{ g['name'] }} <span class="filter-count">{{ g['cnt'] }}</span>
+        </a>
+        {% endfor %}
+      </div>
+      <div class="filter-section">
+        <div class="filter-section-head">Price Range</div>
+        {% for label, pmin, pmax in [('All Prices',0,0),('Under ₹299',0,299),('₹299 – ₹599',299,599),('₹599 – ₹999',599,999),('Above ₹999',999,0)] %}
+        <a href="{{ url_for('pub_books', genre=request.args.get('genre',''), q=q, sort=sort, pmin=pmin, pmax=pmax) }}"
+           class="filter-option {% if price_min==pmin and price_max==(pmax if pmax else 99999) %}active{% endif %}">
+          {{ label }}
+        </a>
+        {% endfor %}
+      </div>
+    </aside>
+
+    <!-- Main grid -->
+    <div>
+      <form method="GET" action="{{ url_for('pub_books') }}" class="toolbar">
+        {% if request.args.get('genre') %}<input type="hidden" name="genre" value="{{ request.args.get('genre') }}">{% endif %}
+        <div class="search-box">
+          <i class="bi bi-search"></i>
+          <input type="text" name="q" value="{{ q }}" placeholder="Search title, author, ISBN…">
+        </div>
+        <select name="sort" class="sort-select" onchange="this.form.submit()">
+          <option value="default"   {% if sort=='default'   %}selected{% endif %}>Featured</option>
+          <option value="price-asc" {% if sort=='price-asc' %}selected{% endif %}>Price: Low to High</option>
+          <option value="price-desc"{% if sort=='price-desc'%}selected{% endif %}>Price: High to Low</option>
+          <option value="name-asc"  {% if sort=='name-asc'  %}selected{% endif %}>Title: A–Z</option>
+          <option value="rating"    {% if sort=='rating'    %}selected{% endif %}>Top rated</option>
+        </select>
+      </form>
+
+      {% if books %}
+      <div class="book-grid">
+        {% for b in books %}
+        <a href="{{ url_for('pub_book_detail', bid=b['id']) }}" class="book-card" style="text-decoration:none">
+          <div class="book-card-cover">
+            {% if b['image_path'] %}
+              <img src="{{ url_for('static', filename=b['image_path']) }}" alt="{{ b['title'] }}">
+            {% else %}
+              <div class="book-cover-generated" style="background:{{ b['cover_color'] }}">
+                <div class="spine" style="background:{{ b['spine_color'] }}"></div>
+                <div class="bc-title">{{ b['title'] }}</div>
+                <div class="bc-author">{{ b['author_name'] }}</div>
+              </div>
+            {% endif %}
+          </div>
+          <div class="book-card-body">
+            <div class="book-card-genre">{{ b['genre_name'] or '' }}</div>
+            <div class="book-card-title">{{ b['title'] }}</div>
+            <div class="book-card-author">{{ b['author_name'] }}</div>
+            <div class="flex items-center justify-between book-card-price">
+              <span>₹{{ '{:,.0f}'.format(b['price']) }}</span>
+              {% if b['stock'] == 0 %}
+                <span style="font-family:var(--font-mono);font-size:11px;color:var(--danger)">Out of stock</span>
+              {% elif b['stock'] <= 3 %}
+                <span style="font-family:var(--font-mono);font-size:11px;color:var(--warning)">Only {{ b['stock'] }} left</span>
+              {% endif %}
+            </div>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+
+      {% if total_pages > 1 %}
+      <div class="pagination">
+        <a href="{{ url_for('pub_books', genre=request.args.get('genre',''), q=q, sort=sort, pmin=price_min, pmax=price_max, page=page-1) }}" class="page-btn {% if page==1 %}disabled{% endif %}">
+          <i class="bi bi-chevron-left"></i>
+        </a>
+        {% for p in range(1, total_pages+1) %}
+        <a href="{{ url_for('pub_books', genre=request.args.get('genre',''), q=q, sort=sort, pmin=price_min, pmax=price_max, page=p) }}" class="page-btn {% if p==page %}active{% endif %}">{{ p }}</a>
+        {% endfor %}
+        <a href="{{ url_for('pub_books', genre=request.args.get('genre',''), q=q, sort=sort, pmin=price_min, pmax=price_max, page=page+1) }}" class="page-btn {% if page==total_pages %}disabled{% endif %}">
+          <i class="bi bi-chevron-right"></i>
+        </a>
+      </div>
+      {% endif %}
+
+      {% else %}
+      <div class="empty-state">
+        <i class="bi bi-book"></i>
+        <h3>No books found</h3>
+        <p>Try adjusting your search or filters.</p>
+        <a href="{{ url_for('pub_books') }}" class="btn btn-rust mt-4">Clear Filters</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

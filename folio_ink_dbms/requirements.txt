@@ -1,0 +1,6 @@
+flask
+oracledb
+python-dotenv
+flask-wtf
+pillow
+pytest

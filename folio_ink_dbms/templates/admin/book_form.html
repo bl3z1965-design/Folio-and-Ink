@@ -1,0 +1,207 @@
+{% extends "admin/base.html" %}
+{% block title %}{% if book %}Edit "{{ book['title'] }}"{% else %}Add Book{% endif %} — Admin{% endblock %}
+{% block topbar_title %}{% if book %}Edit Book{% else %}Add Book{% endif %}{% endblock %}
+
+{% block content %}
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+  <a href="{{ url_for('books') }}" class="btn btn-ghost btn-sm"><i class="bi bi-arrow-left"></i> Back to Books</a>
+  <span style="color:var(--text-muted)">›</span>
+  <span style="color:var(--text-muted);font-size:12px">{% if book %}Editing "{{ book['title'] }}"{% else %}New Book{% endif %}</span>
+</div>
+
+<form method="POST" enctype="multipart/form-data">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div style="display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start">
+
+    <!-- Main fields -->
+    <div style="display:flex;flex-direction:column;gap:16px">
+
+      <div class="card">
+        <div class="card-header"><span class="card-header-title">Book Details</span></div>
+        <div class="card-body">
+          <div class="form-group">
+            <label class="form-label">Title *</label>
+            <input type="text" name="title" class="form-control" placeholder="The Midnight Library" value="{{ book['title'] if book else '' }}" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Author</label>
+              <select name="author_id" class="form-control">
+                <option value="">— Select Author —</option>
+                {% for a in authors %}
+                <option value="{{ a['id'] }}" {% if book and book['author_id']==a['id'] %}selected{% endif %}>{{ a['name'] }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Genre</label>
+              <select name="genre_id" class="form-control">
+                <option value="">— Select Genre —</option>
+                {% for g in genres %}
+                <option value="{{ g['id'] }}" {% if book and book['genre_id']==g['id'] %}selected{% endif %}>{{ g['name'] }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-control" rows="4" placeholder="A brief synopsis or back-cover blurb…">{{ book['description'] if book else '' }}</textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-header-title">Publication Info</span></div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">ISBN</label>
+              <input type="text" name="isbn" class="form-control" placeholder="978-0-000-00000-0" value="{{ book['isbn'] if book else '' }}">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Publisher</label>
+              <input type="text" name="publisher" class="form-control" placeholder="Penguin Books" value="{{ book['publisher'] if book else '' }}">
+            </div>
+          </div>
+          <div class="form-row-3">
+            <div class="form-group">
+              <label class="form-label">Year</label>
+              <input type="number" name="year" class="form-control" placeholder="2024" min="1000" max="2099" value="{{ book['year'] if book else '' }}">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Pages</label>
+              <input type="number" name="pages" class="form-control" placeholder="320" min="1" value="{{ book['pages'] if book else '' }}">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Language</label>
+              <input type="text" name="language" class="form-control" placeholder="English" value="{{ book['language'] if book else 'English' }}">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-header-title">Pricing & Stock</span></div>
+        <div class="card-body">
+          <div class="form-row-3">
+            <div class="form-group">
+              <label class="form-label">Price (₹) *</label>
+              <input type="number" name="price" class="form-control" placeholder="399" min="0" step="0.01" value="{{ book['price'] if book else '' }}" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Original Price (₹)</label>
+              <input type="number" name="orig_price" class="form-control" placeholder="499" min="0" step="0.01" value="{{ book['orig_price'] if book else '' }}">
+              <div class="form-hint">Optional — shows strike-through + discount %</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Stock</label>
+              <input type="number" name="stock" class="form-control" placeholder="10" min="0" value="{{ book['stock'] if book else 0 }}">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Badge Label</label>
+            <select name="badge" class="form-control">
+              <option value="" {% if not book or not book['badge'] %}selected{% endif %}>No badge</option>
+              {% for b in ['Bestseller','Award Winner','Classic','New'] %}
+              <option {% if book and book['badge']==b %}selected{% endif %}>{{ b }}</option>
+              {% endfor %}
+            </select>
+            <div class="form-hint">Displayed as a pill on book cards</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right panel -->
+    <div style="display:flex;flex-direction:column;gap:16px">
+
+      <div class="card">
+        <div class="card-header"><span class="card-header-title">Visibility</span></div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:12px">
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:12px">
+            <input type="checkbox" name="is_active" value="1" {% if not book or book['is_active'] %}checked{% endif %} style="width:16px;height:16px;accent-color:var(--rust)">
+            <span><strong>Active</strong> — visible on the public site</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:12px">
+            <input type="checkbox" name="is_featured" value="1" {% if book and book['is_featured'] %}checked{% endif %} style="width:16px;height:16px;accent-color:var(--rust)">
+            <span><strong>Featured</strong> — shown on homepage</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-header-title">Cover Image</span></div>
+        <div class="card-body">
+          {% if book and book['image_path'] %}
+          <div style="margin-bottom:12px;border:1px solid var(--border);border-radius:3px;overflow:hidden;background:var(--bg-raised)">
+            <img src="{{ url_for('static', filename=book['image_path']) }}" alt="Cover" style="width:100%;max-height:200px;object-fit:contain">
+          </div>
+          {% endif %}
+          <div class="form-group">
+            <label class="form-label">Upload Image</label>
+            <input type="file" name="cover" class="form-control" accept=".jpg,.jpeg,.png,.webp">
+            <div class="form-hint">JPG, PNG, WebP. Recommended: portrait ratio (2:3)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-header-title">CSS Cover Colours</span></div>
+        <div class="card-body">
+          <p style="font-size:11px;color:var(--text-muted);margin-bottom:14px">Used when no image is uploaded — generates a CSS-coloured cover tile.</p>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Cover Colour</label>
+              <div style="display:flex;gap:8px;align-items:center">
+                <input type="color" name="cover_color" value="{{ book['cover_color'] if book else '#2a3a4e' }}" style="width:40px;height:32px;border:1px solid var(--border);border-radius:3px;cursor:pointer;background:var(--bg-raised);padding:2px">
+                <input type="text" id="coverColorText" value="{{ book['cover_color'] if book else '#2a3a4e' }}" class="form-control" style="flex:1;font-family:var(--font-body)" oninput="document.querySelector('[name=cover_color]').value=this.value">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Spine Colour</label>
+              <div style="display:flex;gap:8px;align-items:center">
+                <input type="color" name="spine_color" value="{{ book['spine_color'] if book else '#1a2a3e' }}" style="width:40px;height:32px;border:1px solid var(--border);border-radius:3px;cursor:pointer;background:var(--bg-raised);padding:2px">
+                <input type="text" id="spineColorText" value="{{ book['spine_color'] if book else '#1a2a3e' }}" class="form-control" style="flex:1;font-family:var(--font-body)" oninput="document.querySelector('[name=spine_color]').value=this.value">
+              </div>
+            </div>
+          </div>
+          <!-- Live preview -->
+          <div style="margin-top:8px">
+            <div class="form-label" style="margin-bottom:6px">Preview</div>
+            <div id="coverPreview" style="width:80px;height:120px;border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;text-align:center;position:relative;overflow:hidden;background:{{ book['cover_color'] if book else '#2a3a4e' }}">
+              <div id="spinePreview" style="position:absolute;left:0;top:0;bottom:0;width:6px;background:{{ book['spine_color'] if book else '#1a2a3e' }}"></div>
+              <div style="font-size:9px;color:rgba(255,255,255,.8);font-family:sans-serif;position:relative;z-index:1;line-height:1.3">
+                {% if book %}{{ book['title'][:20] }}{% else %}Book Title{% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-rust" style="width:100%;padding:12px;justify-content:center">
+        <i class="bi bi-check-lg"></i> {% if book %}Save Changes{% else %}Add Book{% endif %}
+      </button>
+      <a href="{{ url_for('books') }}" class="btn btn-ghost" style="width:100%;justify-content:center">Cancel</a>
+
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Sync colour pickers ↔ text inputs, update preview
+const coverPicker = document.querySelector('[name=cover_color]');
+const spinePicker  = document.querySelector('[name=spine_color]');
+const coverText   = document.getElementById('coverColorText');
+const spineText   = document.getElementById('spineColorText');
+const preview     = document.getElementById('coverPreview');
+const spinePreview = document.getElementById('spinePreview');
+
+coverPicker.addEventListener('input', () => { coverText.value = coverPicker.value; preview.style.background = coverPicker.value; });
+spinePicker.addEventListener('input',  () => { spineText.value  = spinePicker.value;  spinePreview.style.background = spinePicker.value; });
+coverText.addEventListener('input',   () => { coverPicker.value = coverText.value; preview.style.background = coverText.value; });
+spineText.addEventListener('input',    () => { spinePicker.value  = spineText.value;  spinePreview.style.background = spineText.value; });
+</script>
+{% endblock %}

@@ -1,0 +1,135 @@
+{% extends "admin/base.html" %}
+{% block title %}Dashboard — Folio & Ink Admin{% endblock %}
+{% block topbar_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- KPI Cards -->
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Total Books</div>
+    <div class="kpi-value">{{ total_books }}</div>
+    <div class="kpi-sub">{{ active_books }} active</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Total Orders</div>
+    <div class="kpi-value">{{ total_orders }}</div>
+    <div class="kpi-sub">{{ orders_pending }} pending · {{ orders_shipped }} shipped</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Revenue</div>
+    <div class="kpi-value" style="color:var(--rust)">₹{{ '{:,.0f}'.format(total_revenue) }}</div>
+    <div class="kpi-sub">Excluding cancelled orders</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Pending Requests</div>
+    <div class="kpi-value">{{ pending_requests }}</div>
+    <div class="kpi-sub">Book requests awaiting response</div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1.4fr 1fr;gap:20px;margin-bottom:20px">
+
+  <!-- Recent Orders -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-header-title">Recent Orders</span>
+      <a href="{{ url_for('orders') }}" class="btn btn-ghost btn-sm">View All <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="table-wrapper">
+      <table class="adm">
+        <thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+        <tbody>
+          {% for o in recent_orders %}
+          <tr>
+            <td><a href="{{ url_for('order_detail', oid=o['id']) }}" style="color:var(--rust)">{{ o['order_ref'] }}</a></td>
+            <td>{{ o['customer_name'] }}</td>
+            <td style="font-family:var(--font-body);color:var(--rust)">₹{{ '{:,.0f}'.format(o['total']) }}</td>
+            <td><span class="pill pill-{{ o['status'] }}">{{ o['status'] }}</span></td>
+            <td style="color:var(--text-muted)">{{ o['created_at'][:10] }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px">No orders yet</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Genre breakdown -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-header-title">By Genre</span>
+      <a href="{{ url_for('genres') }}" class="btn btn-ghost btn-sm">Manage</a>
+    </div>
+    <div class="card-body">
+      {% for g in genre_stats %}
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+        <div style="flex:1;font-size:12px;color:var(--text-secondary)">{{ g['name'] }}</div>
+        <div style="flex:2;background:var(--bg-raised);border-radius:2px;height:6px;overflow:hidden">
+          <div style="height:100%;background:var(--rust);width:{% if genre_stats[0]['cnt'] > 0 %}{{ (g['cnt'] / genre_stats[0]['cnt'] * 100)|int }}{% else %}0{% endif %}%;transition:width .4s"></div>
+        </div>
+        <div style="font-family:var(--font-body);font-size:11px;color:var(--text-muted);min-width:20px;text-align:right">{{ g['cnt'] }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+
+  <!-- Low stock -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-header-title">⚠ Low Stock</span>
+      <a href="{{ url_for('books') }}" class="btn btn-ghost btn-sm">All Books</a>
+    </div>
+    {% if low_stock_books %}
+    <div class="table-wrapper">
+      <table class="adm">
+        <thead><tr><th>Title</th><th>Author</th><th>Stock</th><th></th></tr></thead>
+        <tbody>
+          {% for b in low_stock_books %}
+          <tr>
+            <td style="color:var(--text-primary)">{{ b['title'] }}</td>
+            <td style="color:var(--text-muted)">{{ b['author_name'] }}</td>
+            <td><span style="color:{% if b['stock']==0 %}var(--danger){% else %}var(--warning){% endif %};font-weight:500">{{ b['stock'] }}</span></td>
+            <td><a href="{{ url_for('book_edit', bid=b['id']) }}" class="btn btn-outline btn-sm">Edit</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="card-body" style="color:var(--text-muted);font-size:12px">All books are well-stocked ✓</div>
+    {% endif %}
+  </div>
+
+  <!-- Pending book requests -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-header-title">Pending Requests</span>
+      <a href="{{ url_for('book_requests') }}" class="btn btn-ghost btn-sm">View All <i class="bi bi-arrow-right"></i></a>
+    </div>
+    {% if pending_req_list %}
+    <div class="table-wrapper">
+      <table class="adm">
+        <thead><tr><th>Name</th><th>Looking for</th><th>Date</th><th></th></tr></thead>
+        <tbody>
+          {% for r in pending_req_list %}
+          <tr>
+            <td>{{ r['name'] }}</td>
+            <td style="color:var(--text-muted)">{{ r['book_title'] or '(open request)' }}</td>
+            <td style="color:var(--text-muted)">{{ r['created_at'][:10] }}</td>
+            <td><a href="{{ url_for('request_detail', rid=r['id']) }}" class="btn btn-outline btn-sm">View</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="card-body" style="color:var(--text-muted);font-size:12px">No pending requests</div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

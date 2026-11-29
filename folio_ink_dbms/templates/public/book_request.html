@@ -1,0 +1,77 @@
+{% extends "public/base.html" %}
+{% block title %}Request a Book — Folio & Ink{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:640px">
+    <span class="eyebrow">Can't Find It?</span>
+    <h1 class="section-title" style="margin:8px 0 8px">Request a Book</h1>
+    <p style="font-size:15px;color:var(--text-secondary);line-height:1.75;margin-bottom:36px">
+      Looking for a title we don't stock? Tell us about it — we'll do our best to source it for you. From rare editions to out-of-print classics, we love a good book hunt.
+    </p>
+
+    <div style="background:var(--bg-surface);border:1.5px solid var(--border);border-radius:4px;overflow:hidden;box-shadow:var(--shadow-sm)">
+      <div style="padding:20px 28px;border-bottom:1.5px solid var(--border);background:var(--bg-raised);display:flex;align-items:center;gap:10px">
+        <i class="bi bi-pencil-square" style="color:var(--rust);font-size:18px"></i>
+        <h2 style="font-family:var(--font-display);font-size:20px;font-weight:400">Tell Us What You're Looking For</h2>
+      </div>
+      <form method="POST" enctype="multipart/form-data" style="padding:28px">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div class="form-group">
+            <label class="form-label">Your Name *</label>
+            <input type="text" name="name" class="form-control" placeholder="Priya Mehta" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address *</label>
+            <input type="email" name="email" class="form-control" placeholder="priya@email.com" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone (optional)</label>
+          <input type="tel" name="phone" class="form-control" placeholder="+91 98765 43210">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div class="form-group">
+            <label class="form-label">Book Title (if known)</label>
+            <input type="text" name="book_title" class="form-control" placeholder="The Wind-Up Bird Chronicle">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Author (if known)</label>
+            <input type="text" name="author_name" class="form-control" placeholder="Haruki Murakami">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description / Notes *</label>
+          <textarea name="description" class="form-control" placeholder="Tell us more — preferred edition, language, condition (new/used), or anything that helps us find the right book." required></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Budget (approximate)</label>
+          <input type="text" name="budget" class="form-control" placeholder="₹500 – ₹1,000">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Reference Image (optional)</label>
+          <input type="file" name="ref_image" class="form-control" accept=".jpg,.jpeg,.png,.webp">
+          <div class="form-hint">A photo of the cover or edition you're looking for.</div>
+        </div>
+        <button type="submit" class="btn btn-rust btn-lg w-full" style="justify-content:center">
+          <i class="bi bi-send"></i> Submit Request
+        </button>
+      </form>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:32px">
+      {% for icon, title, desc in [
+        ('clock-history','Quick Response','We reply within 24 hours with availability and pricing.'),
+        ('truck','We Ship It','Once sourced, we dispatch within 2–3 business days.'),
+        ('shield-check','Guaranteed Genuine','All books are 100% genuine, new or as described.')
+      ] %}
+      <div style="background:var(--bg-surface);border:1px solid var(--border);border-radius:4px;padding:20px;text-align:center">
+        <i class="bi bi-{{ icon }}" style="font-size:24px;color:var(--rust);display:block;margin-bottom:10px"></i>
+        <div style="font-family:var(--font-display);font-size:15px;margin-bottom:4px">{{ title }}</div>
+        <div style="font-size:12px;color:var(--text-muted);line-height:1.5">{{ desc }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

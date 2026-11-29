@@ -1,0 +1,109 @@
+{% extends "public/base.html" %}
+{% block title %}Checkout — Folio & Ink{% endblock %}
+{% block head %}
+<style>
+.checkout-section { padding:48px 0 88px; }
+.checkout-layout  { display:grid;grid-template-columns:1fr 360px;gap:36px;align-items:start; }
+.form-card        { background:var(--bg-surface);border:1.5px solid var(--border);border-radius:4px;overflow:hidden;margin-bottom:20px;box-shadow:var(--shadow-sm); }
+.form-card-header { padding:16px 24px;border-bottom:1.5px solid var(--border);display:flex;align-items:center;gap:10px;background:var(--bg-raised); }
+.form-card-header i { font-size:16px;color:var(--rust); }
+.form-card-title  { font-family:var(--font-display);font-size:18px;font-weight:400; }
+.form-card-body   { padding:24px; }
+.form-row         { display:grid;grid-template-columns:1fr 1fr;gap:16px; }
+.payment-options  { display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px; }
+.payment-opt      { display:flex;align-items:center;gap:8px;cursor:pointer;font-family:var(--font-mono);font-size:12px;color:var(--text-secondary);padding:10px 16px;border:1.5px solid var(--border);border-radius:3px;transition:border-color .15s; }
+.payment-opt:has(input:checked) { border-color:var(--rust);background:var(--rust-glow);color:var(--rust); }
+.summary-title { font-family:var(--font-display);font-size:20px;margin-bottom:20px; }
+.summary-row   { display:flex;justify-content:space-between;padding:8px 0;font-size:14px;color:var(--text-secondary); }
+.summary-row.total { border-top:1.5px solid var(--border);margin-top:8px;padding-top:16px;font-family:var(--font-display);font-size:20px;color:var(--text-primary);font-weight:500; }
+.summary-row.total span:last-child { color:var(--rust);font-family:var(--font-mono);font-size:22px; }
+.checkout-item-row { display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:13px;border-bottom:1px solid var(--border-light); }
+.checkout-item-row:last-child { border-bottom:none; }
+@media(max-width:860px){ .checkout-layout{grid-template-columns:1fr} .form-row{grid-template-columns:1fr} }
+</style>
+{% endblock %}
+{% block content %}
+<section class="checkout-section">
+  <div class="container">
+    <h1 style="font-family:var(--font-display);font-size:clamp(26px,3.5vw,38px);font-weight:400;margin-bottom:4px">Checkout</h1>
+    <p style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted);margin-bottom:36px">Secure checkout — your information is protected</p>
+
+    <form method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="checkout-layout">
+        <div>
+          <div class="form-card">
+            <div class="form-card-header"><i class="bi bi-person"></i><span class="form-card-title">Contact Information</span></div>
+            <div class="form-card-body">
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">First Name</label><input type="text" name="fname" class="form-control" placeholder="Aarav" required></div>
+                <div class="form-group"><label class="form-label">Last Name</label><input type="text" name="lname" class="form-control" placeholder="Sharma"></div>
+              </div>
+              <div class="form-group"><label class="form-label">Email Address</label><input type="email" name="email" class="form-control" placeholder="aarav@email.com" required></div>
+              <div class="form-group"><label class="form-label">Phone Number</label><input type="tel" name="phone" class="form-control" placeholder="+91 98765 43210"></div>
+            </div>
+          </div>
+
+          <div class="form-card">
+            <div class="form-card-header"><i class="bi bi-geo-alt"></i><span class="form-card-title">Shipping Address</span></div>
+            <div class="form-card-body">
+              <div class="form-group"><label class="form-label">Street Address</label><input type="text" name="address" class="form-control" placeholder="123 Book Lane, Flat 4B" required></div>
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">City</label><input type="text" name="city" class="form-control" placeholder="Mumbai" required></div>
+                <div class="form-group"><label class="form-label">State</label>
+                  <select name="state" class="form-control">
+                    {% for s in ['Maharashtra','Delhi','Karnataka','Tamil Nadu','West Bengal','Punjab','Gujarat','Rajasthan','Telangana','Kerala','Uttar Pradesh','Madhya Pradesh'] %}
+                    <option>{{ s }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+              <div class="form-group"><label class="form-label">PIN Code</label><input type="text" name="pincode" class="form-control" placeholder="400001" required></div>
+            </div>
+          </div>
+
+          <div class="form-card">
+            <div class="form-card-header"><i class="bi bi-credit-card"></i><span class="form-card-title">Payment</span></div>
+            <div class="form-card-body">
+              <div class="payment-options">
+                {% for val, label, icon in [('UPI','UPI','phone'),('Card','Credit/Debit Card','credit-card'),('COD','Cash on Delivery','cash-coin'),('NetBanking','Net Banking','bank')] %}
+                <label class="payment-opt">
+                  <input type="radio" name="payment" value="{{ val }}" style="accent-color:var(--rust)" {% if val=='UPI' %}checked{% endif %}>
+                  <i class="bi bi-{{ icon }}"></i> {{ label }}
+                </label>
+                {% endfor %}
+              </div>
+              <div class="form-group"><label class="form-label">UPI ID / Card Number</label><input type="text" class="form-control" placeholder="aarav@upi"></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="position:sticky;top:calc(var(--nav-h)+20px)">
+          <div class="order-summary" style="background:var(--bg-surface);border:1.5px solid var(--border);border-radius:4px;padding:24px;box-shadow:var(--shadow-sm)">
+            <div class="summary-title">Order Review</div>
+            <div style="margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--border)">
+              {% for item in items %}
+              <div class="checkout-item-row">
+                <span style="color:var(--text-secondary)">{{ item['book']['title'] }} <span style="font-family:var(--font-mono);color:var(--text-muted)">×{{ item['qty'] }}</span></span>
+                <span style="font-family:var(--font-mono)">₹{{ '{:,.0f}'.format(item['line_total']) }}</span>
+              </div>
+              {% endfor %}
+            </div>
+            <div class="summary-row"><span>Subtotal</span><span>₹{{ '{:,.0f}'.format(subtotal) }}</span></div>
+            <div class="summary-row"><span>Shipping</span><span>{% if shipping == 0 %}<span style="color:var(--success)">Free</span>{% else %}₹{{ shipping }}{% endif %}</span></div>
+            <div class="summary-row"><span>Tax (5%)</span><span>₹{{ tax }}</span></div>
+            {% if discount > 0 %}
+            <div class="summary-row" style="color:var(--success)"><span>Promo ({{ promo['code'] }})</span><span>−₹{{ discount }}</span></div>
+            {% endif %}
+            <div class="summary-row total"><span>Total</span><span>₹{{ '{:,.0f}'.format(total) }}</span></div>
+            <button type="submit" class="btn btn-rust w-full" style="margin-top:24px;padding:15px;font-size:13px;justify-content:center">
+              <i class="bi bi-check-circle"></i> Place Order
+            </button>
+            <p style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted);text-align:center;margin-top:12px;line-height:1.6"><i class="bi bi-shield-lock"></i> 256-bit SSL encrypted</p>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

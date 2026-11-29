@@ -1,0 +1,58 @@
+{% extends "admin/base.html" %}
+{% block title %}Reviews — Admin{% endblock %}
+{% block topbar_title %}Reviews{% endblock %}
+
+{% block content %}
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+  <div style="display:flex;gap:8px">
+    {% for val, label in [('','All'),('0','Pending'),('1','Approved')] %}
+    <a href="{{ url_for('reviews', visible=val) }}"
+       class="btn {% if active_visible==val %}btn-rust{% else %}btn-outline{% endif %} btn-sm">
+      {{ label }}
+    </a>
+    {% endfor %}
+  </div>
+  <span style="font-size:11px;color:var(--text-muted)">{{ reviews|length }} review{{ 's' if reviews|length != 1 }}</span>
+</div>
+
+<div class="card">
+  <div class="table-wrapper">
+    <table class="adm">
+      <thead>
+        <tr><th>Book</th><th>Reviewer</th><th>Rating</th><th>Review</th><th>Date</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for r in reviews %}
+        <tr>
+          <td style="color:var(--text-secondary);white-space:nowrap">{{ r['book_title'] or '—' }}</td>
+          <td>
+            <div style="color:var(--text-primary)">{{ r['name'] }}</div>
+            <div style="font-size:10px;color:var(--text-muted)">{{ r['email'] }}</div>
+          </td>
+          <td style="color:#c9923a;letter-spacing:2px">{{ '★' * r['rating'] }}{{ '☆' * (5 - r['rating']) }}</td>
+          <td style="color:var(--text-muted);max-width:260px;white-space:normal">{{ r['body'][:100] }}{% if r['body']|length > 100 %}…{% endif %}</td>
+          <td style="color:var(--text-muted)">{{ r['created_at'][:10] }}</td>
+          <td><span class="pill {% if r['is_visible'] %}pill-active{% else %}pill-pending{% endif %}">{% if r['is_visible'] %}Approved{% else %}Pending{% endif %}</span></td>
+          <td>
+            <div style="display:flex;gap:6px">
+              <form action="{{ url_for('review_toggle', rid=r['id']) }}" method="POST" style="display:inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn {% if r['is_visible'] %}btn-outline{% else %}btn-success{% endif %} btn-sm" title="{% if r['is_visible'] %}Hide{% else %}Approve{% endif %}">
+                  <i class="bi bi-{% if r['is_visible'] %}eye-slash{% else %}check-circle{% endif %}"></i>
+                </button>
+              </form>
+              <form action="{{ url_for('review_delete', rid=r['id']) }}" method="POST" style="display:inline" onsubmit="return confirm('Delete this review?')">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger btn-sm"><i class="bi bi-trash3"></i></button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-muted)">No reviews found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

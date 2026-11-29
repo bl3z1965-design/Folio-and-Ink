@@ -1,0 +1,64 @@
+{% extends "admin/base.html" %}
+{% block title %}Genres — Admin{% endblock %}
+{% block topbar_title %}Genres{% endblock %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:1fr 360px;gap:20px;align-items:start">
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-header-title">All Genres</span>
+      <span style="font-size:11px;color:var(--text-muted)">{{ genres|length }} total</span>
+    </div>
+    <div class="table-wrapper">
+      <table class="adm">
+        <thead>
+          <tr><th>Name</th><th>Description</th><th>Books</th><th>Created</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for g in genres %}
+          <tr>
+            <td style="color:var(--text-primary);font-weight:500">{{ g['name'] }}</td>
+            <td style="color:var(--text-muted);max-width:220px">{{ g['description'] or '—' }}</td>
+            <td style="font-family:var(--font-body)">{{ g['book_count'] }}</td>
+            <td style="color:var(--text-muted)">{{ g['created_at'][:10] }}</td>
+            <td>
+              <form action="{{ url_for('genre_delete', gid=g['id']) }}" method="POST" style="display:inline"
+                    onsubmit="return confirm('Delete genre {{ g['name'] }}? (only works if no books are assigned)')">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger btn-sm" {% if g['book_count'] > 0 %}disabled title="Cannot delete — {{ g['book_count'] }} book(s) assigned"{% endif %}>
+                  <i class="bi bi-trash3"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" style="text-align:center;padding:36px;color:var(--text-muted)">No genres yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="position:sticky;top:calc(var(--nav-h)+20px)">
+    <div class="card-header"><span class="card-header-title">Add Genre</span></div>
+    <div class="card-body">
+      <form method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+          <label class="form-label">Name *</label>
+          <input type="text" name="name" class="form-control" placeholder="e.g. Self-Help" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea name="description" class="form-control" placeholder="Brief description of this genre…"></textarea>
+        </div>
+        <button type="submit" class="btn btn-rust" style="width:100%;justify-content:center">
+          <i class="bi bi-plus"></i> Add Genre
+        </button>
+      </form>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

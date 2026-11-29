@@ -1,0 +1,69 @@
+{% extends "admin/base.html" %}
+{% block title %}Books — Admin{% endblock %}
+{% block topbar_title %}Books{% endblock %}
+{% block content %}
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+  <form method="GET" style="display:flex;gap:8px;flex-wrap:wrap">
+    <div style="display:flex;align-items:center;gap:6px;background:var(--bg-raised);border:1px solid var(--border);border-radius:3px;padding:6px 12px">
+      <i class="bi bi-search" style="color:var(--text-muted);font-size:12px"></i>
+      <input type="text" name="q" value="{{ q }}" placeholder="Search title or author…" style="border:none;outline:none;background:transparent;color:var(--text-primary);font-size:12px;font-family:var(--font-body);width:180px">
+    </div>
+    <select name="genre" class="form-control" style="width:auto" onchange="this.form.submit()">
+      <option value="">All Genres</option>
+      {% for g in genres %}<option value="{{ g['id'] }}" {% if active_genre==g['id']|string %}selected{% endif %}>{{ g['name'] }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="btn btn-outline btn-sm">Filter</button>
+    {% if q or active_genre %}<a href="{{ url_for('books') }}" class="btn btn-ghost btn-sm">Clear</a>{% endif %}
+  </form>
+  <a href="{{ url_for('book_new') }}" class="btn btn-rust btn-sm"><i class="bi bi-plus"></i> Add Book</a>
+</div>
+
+<div class="card">
+  <div class="table-wrapper">
+    <table class="adm">
+      <thead><tr><th>Cover</th><th>Title</th><th>Author</th><th>Genre</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for b in books %}
+        <tr>
+          <td>
+            <div class="cover-swatch" style="background:{{ b['cover_color'] }}">
+              <div class="cover-swatch-spine" style="background:{{ b['spine_color'] }}"></div>
+            </div>
+          </td>
+          <td>
+            <div style="color:var(--text-primary);font-weight:500">{{ b['title'] }}</div>
+            {% if b['badge'] %}<span class="pill pill-pending" style="font-size:9px;margin-top:2px">{{ b['badge'] }}</span>{% endif %}
+          </td>
+          <td style="color:var(--text-muted)">{{ b['author_name'] or '—' }}</td>
+          <td style="color:var(--text-muted)">{{ b['genre_name'] or '—' }}</td>
+          <td style="color:var(--rust)">₹{{ '{:,.0f}'.format(b['price']) }}</td>
+          <td>
+            <span style="color:{% if b['stock']==0 %}var(--danger){% elif b['stock']<=5 %}var(--warning){% else %}var(--success){% endif %}">
+              {{ b['stock'] }}
+            </span>
+          </td>
+          <td><span class="pill pill-{% if b['is_active'] %}active{% else %}inactive{% endif %}">{% if b['is_active'] %}Active{% else %}Hidden{% endif %}</span></td>
+          <td>
+            <div style="display:flex;gap:6px">
+              <a href="{{ url_for('book_edit', bid=b['id']) }}" class="btn btn-outline btn-sm"><i class="bi bi-pencil"></i></a>
+              <form action="{{ url_for('book_toggle', bid=b['id']) }}" method="POST" style="display:inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-outline btn-sm" title="{% if b['is_active'] %}Deactivate{% else %}Activate{% endif %}">
+                  <i class="bi bi-{% if b['is_active'] %}eye-slash{% else %}eye{% endif %}"></i>
+                </button>
+              </form>
+              <form action="{{ url_for('book_delete', bid=b['id']) }}" method="POST" style="display:inline" onsubmit="return confirm('Delete this book?')">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger btn-sm"><i class="bi bi-trash3"></i></button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" style="text-align:center;padding:40px;color:var(--text-muted)">No books found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

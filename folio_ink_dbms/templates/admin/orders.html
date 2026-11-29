@@ -1,0 +1,50 @@
+{% extends "admin/base.html" %}
+{% block title %}Orders — Admin{% endblock %}
+{% block topbar_title %}Orders{% endblock %}
+
+{% block content %}
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+  <form method="GET" style="display:flex;gap:8px;flex-wrap:wrap">
+    <div style="display:flex;align-items:center;gap:6px;background:var(--bg-raised);border:1px solid var(--border);border-radius:3px;padding:6px 12px">
+      <i class="bi bi-search" style="color:var(--text-muted);font-size:12px"></i>
+      <input type="text" name="q" value="{{ q }}" placeholder="Search by ref, name or email…"
+             style="border:none;outline:none;background:transparent;color:var(--text-primary);font-size:12px;font-family:var(--font-body);width:200px">
+    </div>
+    <select name="status" class="form-control" style="width:auto" onchange="this.form.submit()">
+      <option value="">All Statuses</option>
+      {% for s in ['pending','processing','shipped','delivered','cancelled'] %}
+      <option value="{{ s }}" {% if active_status==s %}selected{% endif %}>{{ s|title }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-outline btn-sm">Filter</button>
+    {% if q or active_status %}<a href="{{ url_for('orders') }}" class="btn btn-ghost btn-sm">Clear</a>{% endif %}
+  </form>
+  <span style="font-size:11px;color:var(--text-muted)">{{ orders|length }} order{{ 's' if orders|length != 1 }}</span>
+</div>
+
+<div class="card">
+  <div class="table-wrapper">
+    <table class="adm">
+      <thead>
+        <tr><th>Order Ref</th><th>Customer</th><th>Email</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+        <tr>
+          <td><a href="{{ url_for('order_detail', oid=o['id']) }}" style="color:var(--rust);font-family:var(--font-body)">{{ o['order_ref'] }}</a></td>
+          <td style="color:var(--text-primary)">{{ o['customer_name'] }}</td>
+          <td style="color:var(--text-muted)">{{ o['email'] }}</td>
+          <td style="color:var(--rust);font-family:var(--font-body)">₹{{ '{:,.0f}'.format(o['total']) }}</td>
+          <td style="color:var(--text-muted)">{{ o['payment_mode'] }}</td>
+          <td><span class="pill pill-{{ o['status'] }}">{{ o['status']|title }}</span></td>
+          <td style="color:var(--text-muted)">{{ o['created_at'][:10] }}</td>
+          <td><a href="{{ url_for('order_detail', oid=o['id']) }}" class="btn btn-outline btn-sm">View</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" style="text-align:center;padding:40px;color:var(--text-muted)">No orders found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

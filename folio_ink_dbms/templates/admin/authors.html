@@ -1,0 +1,57 @@
+{% extends "admin/base.html" %}
+{% block title %}Authors — Admin{% endblock %}
+{% block topbar_title %}Authors{% endblock %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:1fr 360px;gap:20px;align-items:start">
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-header-title">All Authors</span>
+      <span style="font-size:11px;color:var(--text-muted)">{{ authors|length }} total</span>
+    </div>
+    <div class="table-wrapper">
+      <table class="adm">
+        <thead>
+          <tr><th>Name</th><th>Bio</th><th>Books</th><th>Added</th></tr>
+        </thead>
+        <tbody>
+          {% for a in authors %}
+          <tr>
+            <td style="color:var(--text-primary);font-weight:500;white-space:nowrap">{{ a['name'] }}</td>
+            <td style="color:var(--text-muted);max-width:280px;white-space:normal">
+              {% if a['bio'] %}{{ a['bio'][:100] }}{% if a['bio']|length > 100 %}…{% endif %}{% else %}—{% endif %}
+            </td>
+            <td style="font-family:var(--font-body)">{{ a['book_count'] }}</td>
+            <td style="color:var(--text-muted)">{{ a['created_at'][:10] }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" style="text-align:center;padding:36px;color:var(--text-muted)">No authors yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="position:sticky;top:calc(var(--nav-h)+20px)">
+    <div class="card-header"><span class="card-header-title">Add Author</span></div>
+    <div class="card-body">
+      <form method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+          <label class="form-label">Full Name *</label>
+          <input type="text" name="name" class="form-control" placeholder="e.g. Gabriel García Márquez" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Bio</label>
+          <textarea name="bio" class="form-control" placeholder="Short author biography…"></textarea>
+        </div>
+        <button type="submit" class="btn btn-rust" style="width:100%;justify-content:center">
+          <i class="bi bi-plus"></i> Add Author
+        </button>
+      </form>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

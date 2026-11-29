@@ -1,0 +1,43 @@
+{% extends "admin/base.html" %}
+{% block title %}Book Requests — Admin{% endblock %}
+{% block topbar_title %}Book Requests{% endblock %}
+
+{% block content %}
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    {% for s, label in [('','All'),('pending','Pending'),('sourcing','Sourcing'),('fulfilled','Fulfilled'),('unavailable','Unavailable')] %}
+    <a href="{{ url_for('book_requests', status=s) }}"
+       class="btn {% if active_status==s %}btn-rust{% else %}btn-outline{% endif %} btn-sm">
+      {{ label }}
+    </a>
+    {% endfor %}
+  </div>
+  <span style="font-size:11px;color:var(--text-muted)">{{ requests|length }} request{{ 's' if requests|length != 1 }}</span>
+</div>
+
+<div class="card">
+  <div class="table-wrapper">
+    <table class="adm">
+      <thead>
+        <tr><th>Name</th><th>Email</th><th>Book Title</th><th>Author</th><th>Budget</th><th>Status</th><th>Date</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for r in requests %}
+        <tr>
+          <td style="color:var(--text-primary)">{{ r['name'] }}</td>
+          <td style="color:var(--text-muted)">{{ r['email'] }}</td>
+          <td>{{ r['book_title'] or '<em style="color:var(--text-muted)">Open request</em>'|safe }}</td>
+          <td style="color:var(--text-muted)">{{ r['author_name'] or '—' }}</td>
+          <td style="color:var(--text-muted)">{{ r['budget'] or '—' }}</td>
+          <td><span class="pill pill-{{ r['status'] }}">{{ r['status']|title }}</span></td>
+          <td style="color:var(--text-muted)">{{ r['created_at'][:10] }}</td>
+          <td><a href="{{ url_for('request_detail', rid=r['id']) }}" class="btn btn-outline btn-sm">View</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" style="text-align:center;padding:40px;color:var(--text-muted)">No requests found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

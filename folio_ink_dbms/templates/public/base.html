@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Folio & Ink{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;1,8..60,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+/* ── Design tokens ─────────────────────────────────────── */
+:root {
+  --bg:            #faf8f4;
+  --bg-surface:    #ffffff;
+  --bg-raised:     #f4f0e8;
+  --bg-hover:      #ede9df;
+  --ink:           #1a1410;
+  --ink-dim:       #3d3028;
+  --rust:          #b84c2e;
+  --rust-dim:      #8a3820;
+  --rust-glow:     rgba(184,76,46,.10);
+  --rust-glow-lg:  rgba(184,76,46,.05);
+  --text-primary:  #1a1410;
+  --text-secondary:#5a4e44;
+  --text-muted:    #9a8e84;
+  --border:        #e0d8cc;
+  --border-light:  #ece7de;
+  --success:       #3a6e4a;
+  --warning:       #8a6420;
+  --danger:        #b84c2e;
+  --info:          #2a5a7a;
+  --nav-h:         68px;
+  --font-display:  'Playfair Display', serif;
+  --font-body:     'Source Serif 4', serif;
+  --font-mono:     'JetBrains Mono', monospace;
+  --max-w:         1180px;
+  --shadow-sm:     0 1px 4px rgba(26,20,16,.06);
+  --shadow-md:     0 4px 20px rgba(26,20,16,.09);
+  --shadow-lg:     0 12px 40px rgba(26,20,16,.13);
+}
+
+/* ── Reset ─────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg); color: var(--text-primary);
+  font-family: var(--font-body); font-size: 15px;
+  line-height: 1.65; min-height: 100vh; display: flex; flex-direction: column;
+}
+img { display: block; max-width: 100%; }
+a  { color: inherit; text-decoration: none; }
+
+/* ── Layout helpers ─────────────────────────────────────── */
+.container { width: 100%; max-width: var(--max-w); margin: 0 auto; padding: 0 24px; }
+.flex { display: flex; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.gap-2 { gap: 8px; }  .gap-3 { gap: 12px; }  .gap-4 { gap: 20px; }
+.text-rust { color: var(--rust); } .text-muted { color: var(--text-muted); }
+.text-center { text-align: center; } .w-full { width: 100%; }
+.mb-2{margin-bottom:8px} .mb-3{margin-bottom:16px} .mb-4{margin-bottom:28px}
+.mt-3{margin-top:16px}   .mt-4{margin-top:28px}
+
+/* ── Typography ─────────────────────────────────────────── */
+h1,h2,h3,h4 { font-family: var(--font-display); font-weight: 500; line-height: 1.2; }
+.display-title { font-family: var(--font-display); font-size: clamp(36px,5vw,64px); font-weight: 400; letter-spacing: -.01em; line-height: 1.08; }
+.section-title  { font-family: var(--font-display); font-size: clamp(24px,3vw,36px); font-weight: 500; }
+.eyebrow { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: .18em; color: var(--rust); }
+
+/* ── Buttons ─────────────────────────────────────────────── */
+.btn { display:inline-flex;align-items:center;gap:7px;padding:10px 22px;border-radius:3px;border:none;font-size:13px;font-family:var(--font-mono);font-weight:500;cursor:pointer;text-decoration:none;transition:all .18s;white-space:nowrap;letter-spacing:.04em; }
+.btn:active { transform: scale(.98); }
+.btn-rust    { background:var(--rust);color:#fff; }
+.btn-rust:hover { background:var(--rust-dim); }
+.btn-ink     { background:var(--ink);color:#fff; }
+.btn-ink:hover  { background:var(--ink-dim); }
+.btn-outline { background:transparent;border:1.5px solid var(--border);color:var(--text-secondary); }
+.btn-outline:hover { border-color:var(--rust);color:var(--rust); }
+.btn-ghost   { background:transparent;color:var(--text-secondary);padding:8px 12px; }
+.btn-ghost:hover { color:var(--text-primary); }
+.btn-sm { padding:6px 14px;font-size:11px; }
+.btn-lg { padding:14px 32px;font-size:13px;letter-spacing:.07em; }
+
+/* ── Forms ───────────────────────────────────────────────── */
+.form-group { margin-bottom: 18px; }
+.form-label { display:block;font-family:var(--font-mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted);margin-bottom:7px; }
+.form-control { width:100%;padding:10px 14px;background:var(--bg-surface);border:1.5px solid var(--border);border-radius:3px;color:var(--text-primary);font-size:14px;font-family:var(--font-body);outline:none;transition:border-color .15s; }
+.form-control:focus { border-color:var(--rust); }
+.form-control::placeholder { color:var(--text-muted); }
+select.form-control option { background:var(--bg-surface); }
+textarea.form-control { resize:vertical;min-height:100px; }
+.form-hint { font-size:12px;color:var(--text-muted);margin-top:5px; }
+
+/* ── Book card ───────────────────────────────────────────── */
+.book-card { background:var(--bg-surface);border:1px solid var(--border);border-radius:4px;overflow:hidden;transition:border-color .2s,box-shadow .2s,transform .2s;display:flex;flex-direction:column;box-shadow:var(--shadow-sm); }
+.book-card:hover { border-color:var(--rust);box-shadow:var(--shadow-md);transform:translateY(-4px); }
+.book-card-cover { aspect-ratio:2/3;width:100%;overflow:hidden; }
+.book-card-cover img { width:100%;height:100%;object-fit:cover; }
+.book-cover-generated { aspect-ratio:2/3;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 14px;text-align:center;position:relative;overflow:hidden; }
+.book-cover-generated .spine { position:absolute;left:0;top:0;bottom:0;width:6px; }
+.book-cover-generated .bc-title { font-family:var(--font-display);font-size:13px;font-weight:500;color:rgba(255,255,255,.9);line-height:1.3;margin-bottom:8px;position:relative;z-index:1; }
+.book-cover-generated .bc-author { font-size:10px;color:rgba(255,255,255,.45);font-style:italic;position:relative;z-index:1; }
+.book-cover-generated::after { content:'';position:absolute;bottom:0;left:0;right:0;height:40%;background:linear-gradient(transparent,rgba(0,0,0,.3));pointer-events:none; }
+.book-card-body { padding:14px 16px 18px;flex:1;display:flex;flex-direction:column;gap:4px; }
+.book-card-genre { font-family:var(--font-mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted); }
+.book-card-title { font-family:var(--font-display);font-size:15px;font-weight:500;line-height:1.3;color:var(--text-primary); }
+.book-card-author { font-size:12px;color:var(--text-secondary);font-style:italic; }
+.book-card-price { font-family:var(--font-mono);font-size:14px;color:var(--rust);margin-top:auto;padding-top:10px; }
+.book-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:22px; }
+
+/* ── Badges ──────────────────────────────────────────────── */
+.pill { display:inline-block;padding:3px 11px;border-radius:20px;font-size:11px;font-weight:500; }
+.pill-bestseller { background:rgba(58,110,74,.12);color:var(--success); }
+.pill-award      { background:rgba(138,100,32,.12);color:var(--warning);font-family:var(--font-mono);font-size:10px; }
+.pill-classic    { background:rgba(42,58,78,.12);color:#2a3a4e;font-family:var(--font-mono);font-size:10px; }
+.pill-new        { background:rgba(184,76,46,.12);color:var(--rust); }
+.badge-count { display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--rust);color:#fff;font-size:10px;font-weight:700;font-family:var(--font-mono); }
+
+/* ── Stars ───────────────────────────────────────────────── */
+.stars { color:#c9923a;font-size:13px;letter-spacing:1px; }
+
+/* ── Flash messages ──────────────────────────────────────── */
+.flash-stack { position:fixed;top:calc(var(--nav-h)+12px);right:20px;z-index:500;display:flex;flex-direction:column;gap:8px;pointer-events:none; }
+.flash { padding:11px 18px;border-radius:4px;font-size:13px;display:flex;align-items:center;gap:9px;animation:flashIn .22s ease;box-shadow:var(--shadow-md);pointer-events:all;max-width:340px;font-family:var(--font-mono); }
+.flash-success { background:#f0f8f2;border:1.5px solid var(--success);color:var(--success); }
+.flash-danger  { background:#fdf2f0;border:1.5px solid var(--danger); color:var(--danger); }
+.flash-warning { background:#fdf8f0;border:1.5px solid var(--warning);color:var(--warning); }
+.flash-info    { background:#f0f4f8;border:1.5px solid var(--info);   color:var(--info); }
+@keyframes flashIn { from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none} }
+
+/* ── Navbar ──────────────────────────────────────────────── */
+.navbar { height:var(--nav-h);background:var(--bg-surface);border-bottom:1.5px solid var(--border);position:sticky;top:0;z-index:200;box-shadow:var(--shadow-sm); }
+.navbar-inner { height:100%;display:flex;align-items:center;justify-content:space-between;gap:24px; }
+.navbar-brand { display:flex;flex-direction:column;line-height:1;flex-shrink:0; }
+.navbar-brand-name { font-family:var(--font-display);font-size:22px;color:var(--ink);letter-spacing:-.01em; }
+.navbar-brand-name span { color:var(--rust); }
+.navbar-brand-sub { font-family:var(--font-mono);font-size:8px;text-transform:uppercase;letter-spacing:.22em;color:var(--text-muted);margin-top:2px; }
+.navbar-nav { display:flex;align-items:center;gap:4px;flex:1;justify-content:center; }
+.nav-link { padding:6px 13px;font-size:13px;color:var(--text-secondary);border-radius:3px;transition:color .15s,background .15s;white-space:nowrap;font-family:var(--font-mono);letter-spacing:.02em; }
+.nav-link:hover  { color:var(--text-primary);background:var(--bg-raised); }
+.nav-link.active { color:var(--rust); }
+.nav-dropdown { position:relative; }
+.nav-dropdown-toggle { cursor:pointer;display:flex;align-items:center;gap:4px; }
+.nav-dropdown-toggle i { font-size:11px;transition:transform .15s; }
+.nav-dropdown:hover .nav-dropdown-toggle i { transform:rotate(180deg); }
+.nav-dropdown-menu { display:none;position:absolute;top:calc(100% + 8px);left:0;background:var(--bg-surface);border:1.5px solid var(--border);border-radius:4px;min-width:180px;padding:6px 0;box-shadow:var(--shadow-md);z-index:10; }
+.nav-dropdown:hover .nav-dropdown-menu { display:block; }
+.nav-dropdown-item { display:block;padding:9px 18px;font-size:13px;color:var(--text-secondary);transition:color .12s,background .12s;font-family:var(--font-mono);letter-spacing:.02em; }
+.nav-dropdown-item:hover { color:var(--rust);background:var(--bg-raised); }
+.navbar-actions { display:flex;align-items:center;gap:4px;flex-shrink:0; }
+.navbar-icon-btn { position:relative;display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:4px;color:var(--text-secondary);font-size:18px;cursor:pointer;transition:color .15s,background .15s; }
+.navbar-icon-btn:hover { color:var(--text-primary);background:var(--bg-raised); }
+.navbar-icon-btn .badge-count { position:absolute;top:4px;right:4px;width:16px;height:16px;font-size:9px; }
+.hamburger { display:none;flex-direction:column;justify-content:center;gap:5px;width:38px;height:38px;cursor:pointer;padding:8px;border-radius:4px;border:none;background:transparent;color:var(--text-secondary);font-size:20px; }
+.hamburger:hover { background:var(--bg-raised);color:var(--text-primary); }
+.mobile-nav { display:none;position:fixed;inset:var(--nav-h) 0 0 0;background:var(--bg-surface);border-top:1.5px solid var(--border);z-index:199;overflow-y:auto;padding:16px 0 32px;animation:drawerIn .2s ease; }
+.mobile-nav.open { display:block; }
+@keyframes drawerIn { from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none} }
+.mobile-nav-link { display:flex;align-items:center;gap:10px;padding:13px 24px;font-size:14px;color:var(--text-secondary);border-bottom:1px solid var(--border-light);transition:color .12s,background .12s;font-family:var(--font-mono); }
+.mobile-nav-link:hover { color:var(--text-primary);background:var(--bg-raised); }
+.mobile-nav-link.active { color:var(--rust); }
+.mobile-nav-section { padding:12px 24px 4px;font-family:var(--font-mono);font-size:9px;text-transform:uppercase;letter-spacing:.16em;color:var(--text-muted); }
+
+/* ── Page wrapper ────────────────────────────────────────── */
+.page-main { flex:1; }
+.section { padding:72px 0; }
+.section-sm { padding:44px 0; }
+.divider { height:1.5px;background:var(--border);margin:0; }
+.section-header { display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:32px;gap:16px; }
+.section-header-left { display:flex;flex-direction:column;gap:6px; }
+
+/* ── Empty state ─────────────────────────────────────────── */
+.empty-state { text-align:center;padding:80px 24px;color:var(--text-muted); }
+.empty-state i { font-size:52px;display:block;margin-bottom:16px;color:var(--rust);opacity:.3; }
+.empty-state h3 { font-family:var(--font-display);font-size:22px;margin-bottom:8px; }
+
+/* ── Breadcrumb ──────────────────────────────────────────── */
+.breadcrumb { display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11px;color:var(--text-muted);padding:16px 0; }
+.breadcrumb a { color:var(--text-muted);transition:color .12s; }
+.breadcrumb a:hover { color:var(--rust); }
+.breadcrumb-sep { color:var(--border); }
+
+/* ── Status pills ────────────────────────────────────────── */
+.pill-pending    { background:rgba(138,100,32,.12);color:var(--warning); }
+.pill-processing { background:rgba(42,90,122,.12);color:var(--info); }
+.pill-shipped    { background:rgba(100,100,200,.12);color:#6666cc; }
+.pill-delivered  { background:rgba(58,110,74,.12);color:var(--success); }
+.pill-cancelled  { background:rgba(184,76,46,.12);color:var(--danger); }
+
+/* ── Footer ──────────────────────────────────────────────── */
+.footer { background:var(--ink);color:#e8e0d4;margin-top:auto; }
+.footer-grid { display:grid;grid-template-columns:2fr 1fr 1fr;gap:48px;padding:60px 0 44px; }
+.footer-brand-name { font-family:var(--font-display);font-size:26px;color:#fff;margin-bottom:12px; }
+.footer-brand-name span { color:var(--rust); }
+.footer-brand-desc { font-size:13px;color:#9a8e84;line-height:1.7;max-width:300px; }
+.footer-heading { font-family:var(--font-mono);font-size:10px;text-transform:uppercase;letter-spacing:.15em;color:#6a5e54;margin-bottom:16px; }
+.footer-link { display:block;font-size:13px;color:#9a8e84;padding:5px 0;transition:color .12s; }
+.footer-link:hover { color:var(--rust); }
+.footer-bottom { border-top:1px solid #2a2218;padding:20px 0;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap; }
+.footer-copy { font-family:var(--font-mono);font-size:11px;color:#5a4e44; }
+.footer-social { display:flex;gap:14px; }
+.footer-social a { color:#6a5e54;font-size:16px;transition:color .12s; }
+.footer-social a:hover { color:var(--rust); }
+
+/* ── Responsive ──────────────────────────────────────────── */
+@media(max-width:860px){
+  .navbar-nav{display:none} .hamburger{display:flex}
+  .footer-grid{grid-template-columns:1fr 1fr;gap:32px}
+  .footer-brand{grid-column:1/-1}
+  .book-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
+}
+@media(max-width:540px){
+  .container{padding:0 16px}
+  .footer-grid{grid-template-columns:1fr;gap:24px}
+  .footer-bottom{flex-direction:column;align-items:flex-start;gap:10px}
+  .section{padding:48px 0}
+}
+</style>
+{% block head %}{% endblock %}
+</head>
+<body>
+
+<!-- ── Navbar ────────────────────────────────────────────── -->
+<nav class="navbar">
+  <div class="container navbar-inner">
+    <a href="{{ url_for('home') }}" class="navbar-brand">
+      <span class="navbar-brand-name">Folio<span>&amp;</span>Ink</span>
+      <span class="navbar-brand-sub">Curated Bookshop</span>
+    </a>
+
+    <div class="navbar-nav">
+      <a href="{{ url_for('home') }}" class="nav-link {% if request.endpoint == 'home' %}active{% endif %}">Home</a>
+
+      <div class="nav-dropdown">
+        <span class="nav-link nav-dropdown-toggle {% if request.endpoint in ['pub_books','pub_book_detail'] %}active{% endif %}">
+          Browse <i class="bi bi-chevron-down"></i>
+        </span>
+        <div class="nav-dropdown-menu">
+          <a href="{{ url_for('pub_books') }}" class="nav-dropdown-item">All Books</a>
+          {% if nav_genres %}
+          <div style="height:1px;background:var(--border);margin:4px 0"></div>
+          {% for g in nav_genres %}
+          <a href="{{ url_for('pub_books', genre=g['id']) }}" class="nav-dropdown-item">{{ g['name'] }}</a>
+          {% endfor %}
+          {% endif %}
+        </div>
+      </div>
+
+      <a href="{{ url_for('pub_book_request') }}" class="nav-link {% if request.endpoint == 'pub_book_request' %}active{% endif %}">Request a Book</a>
+      <a href="{{ url_for('pub_track') }}" class="nav-link {% if request.endpoint == 'pub_track' %}active{% endif %}">Track Order</a>
+    </div>
+
+    <div class="navbar-actions">
+      <a href="{{ url_for('pub_cart') }}" class="navbar-icon-btn" title="Cart">
+        <i class="bi bi-bag"></i>
+        {% if cart_count > 0 %}
+        <span class="badge-count">{{ cart_count if cart_count < 10 else '9+' }}</span>
+        {% endif %}
+      </a>
+      <button class="hamburger" onclick="toggleMobileNav()" aria-label="Menu">
+        <i class="bi bi-list" id="hamburgerIcon"></i>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Mobile nav ─────────────────────────────────────────── -->
+<div class="mobile-nav" id="mobileNav">
+  <a href="{{ url_for('home') }}"         class="mobile-nav-link {% if request.endpoint=='home' %}active{% endif %}"><i class="bi bi-house"></i> Home</a>
+  <a href="{{ url_for('pub_books') }}"    class="mobile-nav-link {% if request.endpoint in ['pub_books','pub_book_detail'] %}active{% endif %}"><i class="bi bi-grid"></i> All Books</a>
+  {% if nav_genres %}
+  <div class="mobile-nav-section">Genres</div>
+  {% for g in nav_genres %}
+  <a href="{{ url_for('pub_books', genre=g['id']) }}" class="mobile-nav-link" style="padding-left:36px;font-size:13px">{{ g['name'] }}</a>
+  {% endfor %}
+  {% endif %}
+  <a href="{{ url_for('pub_book_request') }}" class="mobile-nav-link {% if request.endpoint=='pub_book_request' %}active{% endif %}"><i class="bi bi-pencil-square"></i> Request a Book</a>
+  <a href="{{ url_for('pub_track') }}"        class="mobile-nav-link {% if request.endpoint=='pub_track' %}active{% endif %}"><i class="bi bi-search"></i> Track Order</a>
+  <a href="{{ url_for('pub_cart') }}"         class="mobile-nav-link {% if request.endpoint=='pub_cart' %}active{% endif %}">
+    <i class="bi bi-bag"></i> Cart
+    {% if cart_count > 0 %}<span class="badge-count" style="margin-left:4px">{{ cart_count }}</span>{% endif %}
+  </a>
+</div>
+
+<!-- ── Flash messages ─────────────────────────────────────── -->
+<div class="flash-stack">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+    <div class="flash flash-{{ cat }}">
+      <i class="bi bi-{% if cat=='success' %}check-circle{% elif cat=='danger' %}x-circle{% elif cat=='warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+      {{ msg }}
+    </div>
+    {% endfor %}
+  {% endwith %}
+</div>
+
+<!-- ── Content ────────────────────────────────────────────── -->
+<main class="page-main">
+{% block content %}{% endblock %}
+</main>
+
+<!-- ── Footer ─────────────────────────────────────────────── -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="footer-brand-name">Folio<span>&amp;</span>Ink</div>
+        <p class="footer-brand-desc">A curated bookshop for the curious mind. Every title chosen with intention, every reader in mind. Shipping across India.</p>
+      </div>
+      <div>
+        <div class="footer-heading">Browse</div>
+        <a href="{{ url_for('pub_books') }}" class="footer-link">All Books</a>
+        {% for g in nav_genres %}
+        <a href="{{ url_for('pub_books', genre=g['id']) }}" class="footer-link">{{ g['name'] }}</a>
+        {% endfor %}
+        <a href="{{ url_for('pub_book_request') }}" class="footer-link">Request a Book</a>
+      </div>
+      <div>
+        <div class="footer-heading">Help</div>
+        <a href="{{ url_for('pub_track') }}" class="footer-link">Track My Order</a>
+        <a href="{{ url_for('pub_cart') }}"  class="footer-link">My Cart</a>
+        <a href="#" class="footer-link">Returns & Exchanges</a>
+        <a href="#" class="footer-link">Contact Us</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">&copy; {{ now.year }} Folio &amp; Ink. All rights reserved.</span>
+      <div class="footer-social">
+        <a href="#" title="Instagram"><i class="bi bi-instagram"></i></a>
+        <a href="#" title="Twitter / X"><i class="bi bi-twitter-x"></i></a>
+        <a href="#" title="Facebook"><i class="bi bi-facebook"></i></a>
+        <a href="#" title="Goodreads"><i class="bi bi-book"></i></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* Flash auto-dismiss */
+setTimeout(() => {
+  document.querySelectorAll('.flash').forEach(f => {
+    f.style.transition = 'opacity .4s'; f.style.opacity = '0';
+    setTimeout(() => f.remove(), 400);
+  });
+}, 4500);
+/* Mobile nav */
+function toggleMobileNav() {
+  const nav = document.getElementById('mobileNav');
+  const icon = document.getElementById('hamburgerIcon');
+  const open = nav.classList.toggle('open');
+  icon.className = open ? 'bi bi-x-lg' : 'bi bi-list';
+  document.body.style.overflow = open ? 'hidden' : '';
+}
+document.addEventListener('click', e => {
+  const nav = document.getElementById('mobileNav');
+  if (!e.target.closest('.hamburger') && nav.classList.contains('open') && !nav.contains(e.target)) {
+    nav.classList.remove('open');
+    document.getElementById('hamburgerIcon').className = 'bi bi-list';
+    document.body.style.overflow = '';
+  }
+});
+document.querySelectorAll('.mobile-nav-link').forEach(l => l.addEventListener('click', () => {
+  document.getElementById('mobileNav').classList.remove('open');
+  document.getElementById('hamburgerIcon').className = 'bi bi-list';
+  document.body.style.overflow = '';
+}));
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

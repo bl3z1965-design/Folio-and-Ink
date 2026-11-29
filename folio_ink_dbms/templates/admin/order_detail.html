@@ -1,0 +1,133 @@
+{% extends "admin/base.html" %}
+{% block title %}Order {{ order['order_ref'] }} — Admin{% endblock %}
+{% block topbar_title %}Order Detail{% endblock %}
+
+{% block content %}
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+  <a href="{{ url_for('orders') }}" class="btn btn-ghost btn-sm"><i class="bi bi-arrow-left"></i> Back to Orders</a>
+  <span style="color:var(--text-muted)">›</span>
+  <span style="color:var(--text-muted);font-size:12px">{{ order['order_ref'] }}</span>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start">
+
+  <div style="display:flex;flex-direction:column;gap:16px">
+
+    <!-- Items -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-header-title">Order Items</span>
+        <span class="pill pill-{{ order['status'] }}">{{ order['status']|title }}</span>
+      </div>
+      <div class="table-wrapper">
+        <table class="adm">
+          <thead><tr><th>Title</th><th>Author</th><th>Price</th><th>Qty</th><th>Line Total</th></tr></thead>
+          <tbody>
+            {% for item in items %}
+            <tr>
+              <td style="color:var(--text-primary)">{{ item['title'] }}</td>
+              <td style="color:var(--text-muted);font-style:italic">{{ item['author'] }}</td>
+              <td style="font-family:var(--font-body)">₹{{ '{:,.0f}'.format(item['price']) }}</td>
+              <td style="color:var(--text-muted)">{{ item['qty'] }}</td>
+              <td style="color:var(--rust);font-family:var(--font-body)">₹{{ '{:,.0f}'.format(item['line_total']) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr style="background:var(--bg-raised)">
+              <td colspan="3" style="text-align:right;color:var(--text-muted);padding:10px 14px">Subtotal</td>
+              <td style="font-family:var(--font-body);padding:10px 14px">₹{{ '{:,.0f}'.format(order['subtotal']) }}</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td colspan="3" style="text-align:right;color:var(--text-muted);padding:8px 14px">Shipping</td>
+              <td style="font-family:var(--font-body);padding:8px 14px">{{ 'Free' if order['shipping']==0 else '₹' + '{:,.0f}'.format(order['shipping']) }}</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td colspan="3" style="text-align:right;color:var(--text-muted);padding:8px 14px">Tax</td>
+              <td style="font-family:var(--font-body);padding:8px 14px">₹{{ '{:,.0f}'.format(order['tax']) }}</td>
+              <td></td>
+            </tr>
+            {% if order['discount'] %}
+            <tr>
+              <td colspan="3" style="text-align:right;color:var(--text-muted);padding:8px 14px">Discount ({{ order['discount_pct'] }}%)</td>
+              <td style="font-family:var(--font-body);padding:8px 14px">-₹{{ '{:,.0f}'.format(order['discount']) }}</td>
+              <td></td>
+            </tr>
+            {% endif %}
+            <tr style="background:var(--bg-raised)">
+              <td colspan="3" style="text-align:right;font-weight:600;padding:12px 14px">Total</td>
+              <td style="color:var(--rust);font-family:var(--font-body);font-weight:600;font-size:15px;padding:12px 14px">₹{{ '{:,.0f}'.format(order['total']) }}</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <!-- Customer & shipping -->
+    <div class="card">
+      <div class="card-header"><span class="card-header-title">Customer & Shipping</span></div>
+      <div class="card-body" style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div>
+          <div class="form-label" style="margin-bottom:10px">Contact</div>
+          <div style="font-size:13px;color:var(--text-primary);font-weight:500">{{ order['customer_name'] }}</div>
+          <div style="font-size:12px;color:var(--text-muted)">{{ order['email'] }}</div>
+          {% if order['phone'] %}<div style="font-size:12px;color:var(--text-muted)">{{ order['phone'] }}</div>{% endif %}
+        </div>
+        <div>
+          <div class="form-label" style="margin-bottom:10px">Delivery Address</div>
+          <div style="font-size:12px;color:var(--text-secondary);line-height:1.7">
+            {{ order['address'] }}<br>
+            {{ order['city'] }}, {{ order['state'] }}<br>
+            {{ order['pincode'] }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Right panel: status -->
+  <div style="display:flex;flex-direction:column;gap:16px;position:sticky;top:calc(var(--nav-h)+20px)">
+    <div class="card">
+      <div class="card-header"><span class="card-header-title">Order Info</span></div>
+      <div class="card-body">
+        {% for label, val in [
+          ('Order Ref',    order['order_ref']),
+          ('Placed',       order['created_at'][:16]),
+          ('Payment',      order['payment_mode']),
+          ('Current Status', order['status']|title)
+        ] %}
+        <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:12px;border-bottom:1px solid var(--border-light)">
+          <span style="color:var(--text-muted)">{{ label }}</span>
+          <span style="color:var(--text-primary)">{{ val }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="card-header-title">Update Status</span></div>
+      <div class="card-body">
+        <form action="{{ url_for('order_status', oid=order['id']) }}" method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="form-group">
+            <label class="form-label">New Status</label>
+            <select name="status" class="form-control">
+              {% for s in ['pending','processing','shipped','delivered','cancelled'] %}
+              <option value="{{ s }}" {% if order['status']==s %}selected{% endif %}>{{ s|title }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <button type="submit" class="btn btn-rust" style="width:100%;justify-content:center">
+            <i class="bi bi-check"></i> Update
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

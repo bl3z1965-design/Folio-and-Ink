@@ -1,0 +1,75 @@
+{% extends "admin/base.html" %}
+{% block title %}Promo Codes — Admin{% endblock %}
+{% block topbar_title %}Promo Codes{% endblock %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start">
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-header-title">All Promo Codes</span>
+      <span style="font-size:11px;color:var(--text-muted)">{{ promos|length }} total</span>
+    </div>
+    <div class="table-wrapper">
+      <table class="adm">
+        <thead>
+          <tr><th>Code</th><th>Discount</th><th>Uses Left</th><th>Status</th><th>Created</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for p in promos %}
+          <tr>
+            <td>
+              <span style="font-family:var(--font-body);font-size:13px;color:var(--rust);letter-spacing:.06em">{{ p['code'] }}</span>
+            </td>
+            <td style="font-family:var(--font-body);color:var(--text-primary)">{{ p['discount_pct'] }}% off</td>
+            <td style="font-family:var(--font-body)">
+              <span style="color:{% if p['uses_left'] <= 10 %}var(--warning){% else %}var(--text-secondary){% endif %}">
+                {{ p['uses_left'] }}
+              </span>
+            </td>
+            <td><span class="pill pill-{% if p['is_active'] %}active{% else %}inactive{% endif %}">{% if p['is_active'] %}Active{% else %}Inactive{% endif %}</span></td>
+            <td style="color:var(--text-muted)">{{ p['created_at'][:10] }}</td>
+            <td>
+              <form action="{{ url_for('promo_toggle', pid=p['id']) }}" method="POST" style="display:inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-outline btn-sm">
+                  {% if p['is_active'] %}<i class="bi bi-pause-circle"></i> Pause{% else %}<i class="bi bi-play-circle"></i> Activate{% endif %}
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text-muted)">No promo codes yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="position:sticky;top:calc(var(--nav-h)+20px)">
+    <div class="card-header"><span class="card-header-title">Create Promo Code</span></div>
+    <div class="card-body">
+      <form method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+          <label class="form-label">Code *</label>
+          <input type="text" name="code" class="form-control" placeholder="SUMMER25" required style="text-transform:uppercase">
+          <div class="form-hint">Will be stored in UPPERCASE.</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Discount %</label>
+          <input type="number" name="discount_pct" class="form-control" placeholder="10" min="1" max="100" value="10">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Max Uses</label>
+          <input type="number" name="uses_left" class="form-control" placeholder="100" min="1" value="100">
+        </div>
+        <button type="submit" class="btn btn-rust" style="width:100%;justify-content:center">
+          <i class="bi bi-ticket-perforated"></i> Create Code
+        </button>
+      </form>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

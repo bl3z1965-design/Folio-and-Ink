@@ -1,0 +1,304 @@
+{% extends "public/base.html" %}
+{% block title %}Folio & Ink — Curated Books for Curious Minds{% endblock %}
+
+{% block head %}
+<style>
+/* ── Hero ────────────────────────────────────────────────── */
+.hero { position:relative;min-height:calc(90vh - var(--nav-h));display:flex;align-items:center;overflow:hidden;background:var(--ink); }
+.hero-texture { position:absolute;inset:0;background-image:repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(255,255,255,.018) 39px,rgba(255,255,255,.018) 40px),repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(255,255,255,.018) 39px,rgba(255,255,255,.018) 40px);pointer-events:none; }
+.hero-glow    { position:absolute;inset:0;background:radial-gradient(ellipse 60% 70% at 70% 50%,rgba(184,76,46,.12) 0%,transparent 65%);pointer-events:none; }
+.hero-inner   { position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;padding:80px 0 88px; }
+.hero-content { display:flex;flex-direction:column;gap:28px; }
+.hero-eyebrow { display:inline-flex;align-items:center;gap:12px;font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.2em;color:var(--rust);opacity:0;animation:fadeUp .7s .1s forwards; }
+.hero-eyebrow::before { content:'—';color:var(--rust); }
+.hero-title   { font-family:var(--font-display);font-size:clamp(40px,5.5vw,70px);font-weight:400;line-height:1.06;letter-spacing:-.01em;color:#f0e8dc;opacity:0;animation:fadeUp .7s .25s forwards; }
+.hero-title em { font-style:italic;color:var(--rust); }
+.hero-subtitle { font-size:15px;color:#8a7e74;line-height:1.75;max-width:440px;opacity:0;animation:fadeUp .7s .4s forwards; }
+.hero-actions  { display:flex;gap:14px;flex-wrap:wrap;opacity:0;animation:fadeUp .7s .55s forwards; }
+.hero-stats    { display:flex;gap:36px;padding-top:8px;border-top:1px solid #2a2218;opacity:0;animation:fadeUp .7s .7s forwards; }
+.hero-stat-num   { font-family:var(--font-display);font-size:28px;color:#f0e8dc;line-height:1; }
+.hero-stat-label { font-family:var(--font-mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#6a5e54;margin-top:4px; }
+.hero-books   { display:grid;grid-template-columns:repeat(3,1fr);gap:12px;opacity:0;animation:fadeIn .9s .35s forwards; }
+.hero-book    { border-radius:3px;overflow:hidden;background:var(--bg-raised);border:1px solid #2a2218;cursor:pointer;transition:transform .2s; }
+.hero-book:hover { transform:translateY(-4px) rotate(-1deg); }
+.hero-book:nth-child(2) { margin-top:24px; }
+.hero-book:nth-child(3) { margin-top:-16px; }
+.hero-book-price { font-family:var(--font-mono);font-size:11px;padding:8px 10px;border-top:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.45);text-align:center; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none} }
+@keyframes fadeIn  { from{opacity:0}to{opacity:1} }
+
+/* ── Genre strip ─────────────────────────────────────────── */
+.genre-strip { background:var(--bg-raised);border-top:1.5px solid var(--border);border-bottom:1.5px solid var(--border);padding:44px 0; }
+.genre-grid  { display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px; }
+.genre-tile  { display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 12px;border:1.5px solid var(--border);border-radius:4px;text-align:center;transition:border-color .18s,box-shadow .18s;cursor:pointer;background:var(--bg-surface);text-decoration:none;color:inherit; }
+.genre-tile:hover { border-color:var(--rust);box-shadow:var(--shadow-md); }
+.genre-tile-icon  { width:44px;height:44px;border-radius:50%;background:var(--rust-glow);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--rust); }
+.genre-tile-name  { font-family:var(--font-display);font-size:14px;font-weight:500; }
+.genre-tile-count { font-family:var(--font-mono);font-size:10px;color:var(--text-muted); }
+
+/* ── About / values ──────────────────────────────────────── */
+.about-strip { background:var(--bg-surface);border-top:1.5px solid var(--border);border-bottom:1.5px solid var(--border); }
+.about-inner { display:grid;grid-template-columns:1fr 1fr; }
+.about-text  { padding:72px 56px 72px 0;border-right:1.5px solid var(--border);display:flex;flex-direction:column;justify-content:center;gap:22px; }
+.about-text p { font-size:15px;color:var(--text-secondary);line-height:1.8; }
+.about-values { padding:72px 0 72px 56px;display:grid;grid-template-columns:1fr 1fr;gap:32px;align-content:center; }
+.value-icon  { font-size:22px;color:var(--rust);margin-bottom:8px; }
+.value-title { font-family:var(--font-display);font-size:17px;margin-bottom:5px; }
+.value-desc  { font-size:12px;color:var(--text-muted);line-height:1.6; }
+
+/* ── Newsletter ──────────────────────────────────────────── */
+.newsletter-strip { background:var(--ink);color:#e8e0d4;padding:72px 0;position:relative;overflow:hidden; }
+.newsletter-strip::before { content:'"';position:absolute;font-family:var(--font-display);font-size:320px;font-style:italic;color:rgba(255,255,255,.02);top:-80px;right:-40px;line-height:1;pointer-events:none; }
+.newsletter-inner { display:grid;grid-template-columns:1fr auto;gap:48px;align-items:center;position:relative;z-index:1; }
+.newsletter-title { font-family:var(--font-display);font-size:clamp(24px,3vw,38px);font-weight:400;color:#f0e8dc;margin-bottom:8px; }
+.newsletter-sub   { font-size:14px;color:#8a7e74;line-height:1.65; }
+.newsletter-form  { display:flex;gap:8px; }
+.newsletter-input { padding:12px 18px;border:1.5px solid #3a3028;border-radius:3px;background:rgba(255,255,255,.06);color:#f0e8dc;font-size:14px;font-family:var(--font-body);outline:none;width:260px;transition:border-color .15s; }
+.newsletter-input::placeholder { color:#5a4e44; }
+.newsletter-input:focus { border-color:var(--rust); }
+
+/* ── Responsive ──────────────────────────────────────────── */
+@media(max-width:960px){
+  .hero-inner  { grid-template-columns:1fr; }
+  .hero-books  { display:none; }
+  .about-inner { grid-template-columns:1fr; }
+  .about-text  { padding:44px 0;border-right:none;border-bottom:1.5px solid var(--border); }
+  .about-values{ padding:44px 0; }
+  .newsletter-inner { grid-template-columns:1fr; }
+  .newsletter-form  { flex-direction:column; }
+  .newsletter-input { width:100%; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-texture"></div>
+  <div class="hero-glow"></div>
+  <div class="container">
+    <div class="hero-inner">
+      <div class="hero-content">
+        <span class="hero-eyebrow">New Arrivals — {{ now.strftime('%B %Y') }}</span>
+        <h1 class="hero-title">
+          Stories that<br>
+          <em>linger long</em><br>
+          after the last page.
+        </h1>
+        <p class="hero-subtitle">A hand-curated collection of extraordinary books — from debut literary fiction to timeless classics. Every book chosen with care, every reader in mind.</p>
+        <div class="hero-actions">
+          <a href="{{ url_for('pub_books') }}" class="btn btn-rust btn-lg">
+            <i class="bi bi-book"></i> Browse Books
+          </a>
+          <a href="{{ url_for('pub_book_request') }}" class="btn btn-outline btn-lg" style="border-color:#3a3028;color:#8a7e74;">
+            Request a Title
+          </a>
+        </div>
+        <div class="hero-stats">
+          <div>
+            <div class="hero-stat-num">{{ featured|length + 4 }}+</div>
+            <div class="hero-stat-label">Curated Titles</div>
+          </div>
+          <div>
+            <div class="hero-stat-num">{{ genres|length }}</div>
+            <div class="hero-stat-label">Genres</div>
+          </div>
+          <div>
+            <div class="hero-stat-num">Free</div>
+            <div class="hero-stat-label">Shipping ₹999+</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero book mosaic (first 3 featured) -->
+      <div class="hero-books">
+        {% for b in featured[:3] %}
+        <a href="{{ url_for('pub_book_detail', bid=b['id']) }}" class="hero-book">
+          <div class="hero-book-visual" style="height: 240px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: var(--bg-raised);">
+            {% if b['image_path'] %}
+              <img src="{{ url_for('static', filename=b['image_path']) }}" 
+                  alt="{{ b['title'] }}" 
+                  style="width: 100%; height: 100%; object-fit: cover;">
+            {% else %}
+              <div class="book-cover-generated" style="background:{{ b['cover_color'] }}; width: 100%; height: 100%;">
+                <div class="spine" style="background:{{ b['spine_color'] }}"></div>
+                <div class="bc-title">{{ b['title'] }}</div>
+                <div class="bc-author">{{ b['author_name'] }}</div>
+              </div>
+            {% endif %}
+          </div>
+          <div class="hero-book-price">₹{{ '{:,.0f}'.format(b['price']) }}</div>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GENRE STRIP -->
+<section class="genre-strip">
+  <div class="container">
+    {% set genre_icons = {
+      'Fiction':    'bi-feather',
+      'Non-Fiction':'bi-journal-text',
+      'Mystery':    'bi-eye-slash',
+      'Science':    'bi-stars',
+      'Biography':  'bi-person-lines-fill',
+      'History':    'bi-hourglass-split'
+    } %}
+    <div class="genre-grid">
+      {% for g in genres %}
+      <a href="{{ url_for('pub_books', genre=g['id']) }}" class="genre-tile">
+        <div class="genre-tile-icon"><i class="bi {{ genre_icons.get(g['name'], 'bi-book') }}"></i></div>
+        <div class="genre-tile-name">{{ g['name'] }}</div>
+        <div class="genre-tile-count">{{ g['book_count'] }} title{{ 's' if g['book_count'] != 1 }}</div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- NEW ARRIVALS -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-header-left">
+        <span class="eyebrow">Just In</span>
+        <h2 class="section-title">New Arrivals</h2>
+      </div>
+      <a href="{{ url_for('pub_books') }}" class="btn btn-outline btn-sm">View All <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="book-grid">
+      {% for b in new_arrivals %}
+      <a href="{{ url_for('pub_book_detail', bid=b['id']) }}" class="book-card" style="text-decoration:none">
+        <div class="book-card-cover">
+          {% if b['image_path'] %}
+            <img src="{{ url_for('static', filename=b['image_path']) }}" alt="{{ b['title'] }}">
+          {% else %}
+            <div class="book-cover-generated" style="background:{{ b['cover_color'] }}">
+              <div class="spine" style="background:{{ b['spine_color'] }}"></div>
+              <div class="bc-title">{{ b['title'] }}</div>
+              <div class="bc-author">{{ b['author_name'] }}</div>
+            </div>
+          {% endif %}
+        </div>
+        <div class="book-card-body">
+          <div class="book-card-genre">{{ b['genre_name'] or '' }}</div>
+          <div class="book-card-title">{{ b['title'] }}</div>
+          <div class="book-card-author">{{ b['author_name'] }}</div>
+          <div class="flex items-center justify-between book-card-price">
+            <span>₹{{ '{:,.0f}'.format(b['price']) }}</span>
+            {% if b['badge'] %}
+            <span class="pill pill-{{ b['badge']|lower|replace(' ','') }}" style="font-size:9px">{{ b['badge'] }}</span>
+            {% endif %}
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT / VALUES -->
+<section class="about-strip">
+  <div class="container">
+    <div class="about-inner">
+      <div class="about-text">
+        <span class="eyebrow">Our Curation</span>
+        <h2 class="section-title">Every book chosen<br>with intention.</h2>
+        <p>Folio &amp; Ink began as a small reading room and grew into something more: a sanctuary for those who believe the right book, at the right moment, can change everything.</p>
+        <p>We work with independent publishers, debut authors, and established voices alike — sourcing titles that reward attention, open up worlds, and stay with you long after the last page.</p>
+        <div>
+          <a href="{{ url_for('pub_books') }}" class="btn btn-rust">
+            <i class="bi bi-book-half"></i> Explore the Collection
+          </a>
+        </div>
+      </div>
+      <div class="about-values">
+        <div>
+          <div class="value-icon"><i class="bi bi-hand-index-thumb"></i></div>
+          <div class="value-title">Hand-Curated</div>
+          <div class="value-desc">Every title reviewed and selected by our team of dedicated readers.</div>
+        </div>
+        <div>
+          <div class="value-icon"><i class="bi bi-patch-check"></i></div>
+          <div class="value-title">Quality Guaranteed</div>
+          <div class="value-desc">All books in perfect condition — new, carefully packed for shipping.</div>
+        </div>
+        <div>
+          <div class="value-icon"><i class="bi bi-truck"></i></div>
+          <div class="value-title">Free Shipping</div>
+          <div class="value-desc">Free delivery on all orders over ₹999. Fast dispatch, careful handling.</div>
+        </div>
+        <div>
+          <div class="value-icon"><i class="bi bi-arrow-return-left"></i></div>
+          <div class="value-title">Easy Returns</div>
+          <div class="value-desc">Not satisfied? Return within 14 days — no questions asked.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EDITOR'S PICKS (featured rows 4–8) -->
+{% if featured|length > 4 %}
+<section class="section" style="background:var(--bg-raised);border-top:1.5px solid var(--border)">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-header-left">
+        <span class="eyebrow">Editor's Picks</span>
+        <h2 class="section-title">Critically Acclaimed</h2>
+      </div>
+      <a href="{{ url_for('pub_books') }}" class="btn btn-outline btn-sm">Browse All <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="book-grid">
+      {% for b in featured[4:8] %}
+      <a href="{{ url_for('pub_book_detail', bid=b['id']) }}" class="book-card" style="text-decoration:none">
+        <div class="book-card-cover">
+          {% if b['image_path'] %}
+            <img src="{{ url_for('static', filename=b['image_path']) }}" alt="{{ b['title'] }}">
+          {% else %}
+            <div class="book-cover-generated" style="background:{{ b['cover_color'] }}">
+              <div class="spine" style="background:{{ b['spine_color'] }}"></div>
+              <div class="bc-title">{{ b['title'] }}</div>
+              <div class="bc-author">{{ b['author_name'] }}</div>
+            </div>
+          {% endif %}
+        </div>
+        <div class="book-card-body">
+          <div class="book-card-genre">{{ b['genre_name'] or '' }}</div>
+          <div class="book-card-title">{{ b['title'] }}</div>
+          <div class="book-card-author">{{ b['author_name'] }}</div>
+          <div class="flex items-center justify-between book-card-price">
+            <span>₹{{ '{:,.0f}'.format(b['price']) }}</span>
+            {% if b['badge'] %}<span class="pill pill-bestseller" style="font-size:9px">{{ b['badge'] }}</span>{% endif %}
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- NEWSLETTER -->
+<section class="newsletter-strip">
+  <div class="container">
+    <div class="newsletter-inner">
+      <div>
+        <h2 class="newsletter-title">Books worth reading,<br>delivered to your inbox.</h2>
+        <p class="newsletter-sub">Monthly recommendations from our editors — new arrivals, hidden gems, and reading lists for every mood.</p>
+      </div>
+      <div>
+        <div class="newsletter-form">
+          <input type="email" class="newsletter-input" placeholder="your@email.com">
+          <button class="btn btn-rust btn-lg">Subscribe</button>
+        </div>
+        <p style="font-family:var(--font-mono);font-size:10px;color:#5a4e44;margin-top:10px">No spam. Unsubscribe anytime.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
